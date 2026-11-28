@@ -1,0 +1,12 @@
+{
+  "config": "lowpass_win",
+  "script": "./scripts/run_window.sh",
+  "train_args": "--window",
+  "model_flags": "--attn window",
+  "epochs": 1000,
+  "gpu": 0,
+  "run_folder": "experiment/run_window_gpu0/exp_lowpass_win",
+  "test_mode": "--fast",
+  "git_commit": "ed8500513ab4495cfd21481eaf255fc51d4b6206",
+  "packaged": "2026-11-28T14:55:54"
+}
