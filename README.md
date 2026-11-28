@@ -14,9 +14,9 @@ Super-Resolution
 | V1 FFT loss, λ sweep | `lowpass_fl0.01`, `lowpass_fl0.05`, `lowpass_fl0.1` | `scripts/run_fft.sh` | 0, 1 | ✅ done, best λ = 0.1 |
 | Window attention | `lowpass_win` | `scripts/run_window.sh` | 0 | ✅ done |
 | DWT + window | `dwt_cband_gr1_skipnorm_win` | `scripts/run_dwt_window.sh` | 1 | ⏳ running |
-| V3 DWT + FFT | `dwt_*_fl0.1` (3 variants) | `scripts/run_dwt_fft.sh` | 0 | ⬜ to run |
-| FFT + window | `lowpass_fl0.1_win` | `scripts/run_fft_window.sh` | 1 | ⬜ to run |
-| V4 DWT + FFT + window | `dwt_cband_gr1_skipnorm_fl0.1_win` | `scripts/run_dwt_fft_window.sh` | 1 | ⬜ to run |
+| V3 DWT + FFT | `dwt_*_fl0.1` (3 variants) | `scripts/run_dwt_fft.sh` | 0 | ⏳ running |
+| FFT + window | `lowpass_fl0.1_win` | `scripts/run_fft_window.sh` | 1 | ⏳ running |
+| V4 DWT + FFT + window | `dwt_cband_gr1_skipnorm_fl0.1_win` | `scripts/run_dwt_fft_window.sh` | 1 | ⏳ running |
 
 PSNR (dB, Y channel) so far, Δ vs `lowpass` in brackets:
 
