@@ -1,38 +1,21 @@
 # Report experiments on a GPU server: runbook
 
-One script per experiment. Each one trains exactly its configs, tests them on Set5 / Set14 / BSDS300 / Manga109, copies everything to `final_results/<config>/` (with a `run_info.json` saying how it was made) and prints the results table. Run them from the `Frequency-Aware-ESRT` folder, inside `tmux`.
+One standalone script per experiment; its GPU, λ and configs are written at the top of the script. Each one trains its configs (1000 epochs), tests them on Set5 / Set14 / BSDS300 / Manga109, copies everything to `final_results/<config>/` (with a `run_info.json` saying how it was made) and prints the results table. Run them from the `Frequency-Aware-ESRT` folder, inside `tmux`. Current status: see the top of `README.md`.
 
-| Script | Experiment | Proposal | Configs | Time |
+| Script | Experiment | Proposal | Configs | GPU |
 |---|---|---|---|---|
-| `scripts/run_baselines.sh` | bilinear, bicubic; Set14 tests of the committed models | B1, B2 | – | minutes (done) |
-| `scripts/run_fft.sh` | FFT loss, λ = 0.01 / 0.05 / 0.1 | V1 + λ study | `lowpass_fl<λ>` | ~7 h each |
-| `scripts/run_dwt_fft.sh` | DWT + FFT, best λ | V3 | `dwt_*_fl<λ>` (3 variants) | ~7 h each |
-| `scripts/run_window.sh` | window attention | – | `lowpass_win` | ~7 h |
-| `scripts/run_dwt_window.sh` | DWT + window | – | `dwt_cband_gr1_skipnorm_win` | ~7 h |
-| `scripts/run_fft_window.sh` | FFT + window, best λ | – | `lowpass_fl<λ>_win` | ~7 h |
-| `scripts/run_dwt_fft_window.sh` | DWT + FFT + window, best λ | V4 | `dwt_cband_gr1_skipnorm_fl<λ>_win` | ~7 h |
+| `scripts/run_baselines.sh` | bilinear, bicubic; Set14 tests of the committed models | B1, B2 | – | 1 |
+| `scripts/run_fft.sh` | FFT loss, λ = 0.01 / 0.05 / 0.1 | V1 + λ study | `lowpass_fl<λ>` | 1 |
+| `scripts/run_dwt_fft.sh` | DWT + FFT, λ = 0.1 | V3 | `dwt_*_fl0.1` (3 variants) | 0 |
+| `scripts/run_window.sh` | window attention | – | `lowpass_win` | 0 |
+| `scripts/run_dwt_window.sh` | DWT + window | – | `dwt_cband_gr1_skipnorm_win` | 1 |
+| `scripts/run_fft_window.sh` | FFT + window, λ = 0.1 | – | `lowpass_fl0.1_win` | 1 |
+| `scripts/run_dwt_fft_window.sh` | DWT + FFT + window, λ = 0.1 | V4 | `dwt_cband_gr1_skipnorm_fl0.1_win` | 1 |
 
-Already in `final_results/`: `lowpass` (V0) and the three DWT variants (V2).
-
-- **λ:** the scripts with "best λ" read it from the finished FFT sweep, picking the λ with the best mean PSNR gain over lowpass. Until the sweep has finished, they stop with a message.
-- **Settings:** the choices are set once, at the top of `scripts/lib_experiments.sh`: `DEFAULT_GPUS=1` (`0,1` = both GPUs), `DEFAULT_DWT_CONFIG=dwt_cband_gr1_skipnorm` and `SWEEP_LAMBDAS=0.01,0.05,0.1`.
-- **Safe to re-run:** finished configs are skipped and configs still training are not started twice. A script that was interrupted continues where it stopped; a config cut off mid-training restarts from epoch 1.
-- **One at a time on one GPU:** start the next script when the previous one prints its table. With `DEFAULT_GPUS=0,1`, a script with several configs trains them in parallel.
-- **Preview:** `DRY_RUN=1 scripts/<script>.sh` prints what it would run, without running it.
-- **Progress:** `tail -F experiment/*_gpu*/worker.log`. Each script's run folder is `experiment/run_<name>_gpu<N>/`.
-
-## Order on the server
-
-```bash
-cd ~/Frequency-Aware-ESRT && source .venv/bin/activate && git pull
-scripts/run_dwt_window.sh          # needs no λ: can run while the FFT sweep is still going
-# ... after the FFT sweep has finished:
-scripts/run_dwt_fft.sh
-scripts/run_fft_window.sh
-scripts/run_dwt_fft_window.sh
-```
-
-The FFT sweep and `lowpass_win` are already running from the older scripts, which is fine: the new scripts recognise their results. While that sweep is running, **don't start `scripts/run_fft.sh`**, because it would train λ = 0.1 a second time. Run it once after the sweep has finished: it only adds `run_info.json` to the λ results.
+- **λ = 0.1** is the best of the FFT sweep (the only λ level with lowpass on every set), so it is written into the later scripts.
+- **Safe to re-run:** configs already in `final_results/` are skipped, and a config whose `train.log` changed in the last 15 min is not started twice. A config cut off mid-training restarts from epoch 1.
+- **Progress:** `tail -F experiment/run_<name>_gpu<N>/worker.log` (the script prints the exact path).
+- **~10.7 h per config** at ~38 s/epoch with both GPUs busy.
 
 ## Setup (once)
 
