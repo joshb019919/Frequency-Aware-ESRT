@@ -2,6 +2,37 @@
 Efficient Transformer for Single Image
 Super-Resolution
 
+## Frequency-Aware ESRT: experiment status (CSC725)
+
+×2, 1000 epochs each. How to run: `FFT_EXPERIMENTS.md`. Results: `final_results/<config>/`, table: `python scripts/summarize_results.py`.
+
+| Experiment | Config(s) | Script | GPU | Status |
+|---|---|---|---|---|
+| B1/B2 bilinear, bicubic | `bilinear`, `bicubic` | `scripts/run_baselines.sh` | – | ✅ done |
+| V0 ESRT | `lowpass` | (committed) | – | ✅ done |
+| V2 DWT | `dwt_c1_gr1_norm`, `dwt_c3_gr1_skipnorm`, `dwt_cband_gr1_skipnorm` | (committed) | – | ✅ done |
+| V1 FFT loss, λ sweep | `lowpass_fl0.01`, `lowpass_fl0.05`, `lowpass_fl0.1` | `scripts/run_fft.sh` | 0, 1 | ✅ done, best λ = 0.1 |
+| Window attention | `lowpass_win` | `scripts/run_window.sh` | 0 | ❓ trained earlier, not in `final_results/` yet |
+| DWT + window | `dwt_cband_gr1_skipnorm_win` | `scripts/run_dwt_window.sh` | 1 | ⏳ running |
+| V3 DWT + FFT | `dwt_*_fl0.1` (3 variants) | `scripts/run_dwt_fft.sh` | 0 | ⬜ to run |
+| FFT + window | `lowpass_fl0.1_win` | `scripts/run_fft_window.sh` | 1 | ⬜ to run |
+| V4 DWT + FFT + window | `dwt_cband_gr1_skipnorm_fl0.1_win` | `scripts/run_dwt_fft_window.sh` | 1 | ⬜ to run |
+
+PSNR (dB, Y channel) so far, Δ vs `lowpass` in brackets:
+
+| Config | Set5 | Set14 | BSDS300 | Manga109 |
+|---|---|---|---|---|
+| bicubic | 33.639 | 30.312 | 29.547 | – |
+| lowpass (V0) | 37.763 | 33.487 | 32.078 | 37.292 |
+| lowpass_fl0.01 | 37.763 (−0.001) | 33.441 (−0.047) | 32.077 (−0.001) | – |
+| lowpass_fl0.05 | 37.776 (+0.013) | 33.459 (−0.028) | 32.075 (−0.002) | – |
+| lowpass_fl0.1 | 37.791 (+0.028) | 33.485 (−0.002) | 32.081 (+0.003) | – |
+| dwt_c1_gr1_norm | 37.773 (+0.010) | 33.446 (−0.041) | 32.082 (+0.004) | 37.299 (+0.008) |
+| dwt_c3_gr1_skipnorm | 37.802 (+0.039) | 33.452 (−0.035) | 32.074 (−0.004) | 37.279 (−0.012) |
+| dwt_cband_gr1_skipnorm | 37.765 (+0.002) | 33.464 (−0.023) | 32.083 (+0.006) | 37.304 (+0.012) |
+
+All differences are within run-to-run noise; LPIPS / DISTS / HFEN do not move either.
+
 ## Update
 #######22.03.17########
 
