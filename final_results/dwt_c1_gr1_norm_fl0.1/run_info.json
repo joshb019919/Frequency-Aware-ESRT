@@ -1,0 +1,12 @@
+{
+  "config": "dwt_c1_gr1_norm_fl0.1",
+  "script": "./scripts/run_dwt_fft.sh",
+  "train_args": "--freq_lambdas 0.1",
+  "model_flags": "--freq dwt --conv 1 --global_res 1 --ll_norm 1",
+  "epochs": 1000,
+  "gpu": 0,
+  "run_folder": "experiment/run_dwt_fft_gpu0/exp_dwt_c1_gr1_norm_fl0.1",
+  "test_mode": "--fast",
+  "git_commit": "9bbdbe4828198a7b32d72364e6309aa33f27d5aa",
+  "packaged": "2026-11-29T03:16:26"
+}
