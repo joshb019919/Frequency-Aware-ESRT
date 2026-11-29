@@ -48,7 +48,7 @@ PSNR differences are all within a few hundredths of a dB. The one consistent sig
 | dwt_cband_gr1_skipnorm_win | 0.0546 | 0.0939 | 0.1389 |
 | dwt_cband_gr1_skipnorm_fl0.1_win | 0.0551 | 0.0943 | 0.1398 |
 
-Every window model has lower LPIPS than every non-window model on every set (BSDS300: −3 to −5 %), and slightly higher PSNR on Set5 and BSDS300. The FFT loss and DWT alone change neither PSNR nor LPIPS.
+Every window model has lower LPIPS than every non-window model on every set (BSDS300: −3 to −5 %), and every window model is above lowpass in PSNR on Set5 and BSDS300 (BSDS300 +0.02 dB, more than any non-window model). The FFT loss and DWT alone change neither PSNR nor LPIPS.
 
 ## Update
 #######22.03.17########
