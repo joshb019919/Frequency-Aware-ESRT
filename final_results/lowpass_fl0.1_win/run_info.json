@@ -1,0 +1,12 @@
+{
+  "config": "lowpass_fl0.1_win",
+  "script": "./scripts/run_fft_window.sh",
+  "train_args": "--freq_lambdas 0.1 --window",
+  "model_flags": "--attn window",
+  "epochs": 1000,
+  "gpu": 1,
+  "run_folder": "experiment/run_fft_window_gpu1/exp_lowpass_fl0.1_win",
+  "test_mode": "--fast",
+  "git_commit": "9bbdbe4828198a7b32d72364e6309aa33f27d5aa",
+  "packaged": "2026-11-29T03:31:28"
+}

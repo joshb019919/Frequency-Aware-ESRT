@@ -1,12 +1,40 @@
 {
   "config": "lowpass_win",
-  "script": "./scripts/run_window.sh",
-  "train_args": "--window",
-  "model_flags": "--attn window",
+  "model_flags": [
+    "--attn",
+    "window"
+  ],
+  "freq_loss_lambda": 0.0,
+  "attention": "window",
   "epochs": 1000,
-  "gpu": 0,
   "run_folder": "experiment/run_window_gpu0/exp_lowpass_win",
+  "worker": "run_window_gpu0",
+  "gpu": "0",
+  "run_id": "run_window",
   "test_mode": "--fast",
-  "git_commit": "ed8500513ab4495cfd21481eaf255fc51d4b6206",
-  "packaged": "2026-11-28T14:55:54"
+  "git_commit_at_packaging": "9bbdbe4828198a7b32d72364e6309aa33f27d5aa",
+  "train_log_modified": "2026-11-28T07:45:05",
+  "packaged": "2026-11-28T22:44:06",
+  "files": [
+    "bsds300/test.log",
+    "bsds300/test_x2.png",
+    "bsds300/test_x2_freq.csv",
+    "bsds300/test_x2_freq.png",
+    "bsds300/test_x2_summary.json",
+    "curves.png",
+    "epoch_1000.pth",
+    "freq_curves.png",
+    "history.json",
+    "set14/test.log",
+    "set14/test_x2.png",
+    "set14/test_x2_freq.csv",
+    "set14/test_x2_freq.png",
+    "set14/test_x2_summary.json",
+    "test.log",
+    "test_x2.png",
+    "test_x2_freq.csv",
+    "test_x2_freq.png",
+    "test_x2_summary.json",
+    "train.log"
+  ]
 }
