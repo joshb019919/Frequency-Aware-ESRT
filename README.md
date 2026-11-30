@@ -14,7 +14,7 @@ Super-Resolution
 | V1 FFT loss, λ sweep | `lowpass_fl0.01`, `lowpass_fl0.05`, `lowpass_fl0.1` | `scripts/run_fft.sh` | 0, 1 | ✅ done, best λ = 0.1 |
 | Window attention | `lowpass_win` | `scripts/run_window.sh` | 0 | ✅ done |
 | DWT + window | `dwt_cband_gr1_skipnorm_win` | `scripts/run_dwt_window.sh` | 1 | ✅ done |
-| V3 DWT + FFT | `dwt_*_fl0.1` (3 variants) | `scripts/run_dwt_fft.sh` | 0 | ⏳ running: c1 done, c3 and cband training |
+| V3 DWT + FFT | `dwt_*_fl0.1` (3 variants) | `scripts/run_dwt_fft.sh` | 0 | ⏳ c1, c3 done; cband not in `final_results/` yet |
 | FFT + window | `lowpass_fl0.1_win` | `scripts/run_fft_window.sh` | 1 | ✅ done |
 | V4 DWT + FFT + window | `dwt_cband_gr1_skipnorm_fl0.1_win` | `scripts/run_dwt_fft_window.sh` | 1 | ✅ done |
 
@@ -32,6 +32,7 @@ PSNR (dB, Y channel) so far, Δ vs `lowpass` in brackets:
 | dwt_c1_gr1_norm | 37.773 (+0.010) | 33.446 (−0.041) | 32.082 (+0.004) | 37.299 (+0.008) |
 | dwt_c1_gr1_norm_fl0.1 | 37.748 (−0.015) | 33.456 (−0.031) | 32.083 (+0.005) | – |
 | dwt_c3_gr1_skipnorm | 37.802 (+0.039) | 33.452 (−0.035) | 32.074 (−0.004) | 37.279 (−0.012) |
+| dwt_c3_gr1_skipnorm_fl0.1 | 37.798 (+0.035) | 33.465 (−0.022) | 32.092 (+0.014) | – |
 | dwt_cband_gr1_skipnorm | 37.765 (+0.002) | 33.464 (−0.023) | 32.083 (+0.006) | 37.304 (+0.012) |
 | dwt_cband_gr1_skipnorm_win | 37.820 (+0.056) | 33.444 (−0.043) | 32.100 (+0.023) | – |
 | dwt_cband_gr1_skipnorm_fl0.1_win (V4) | 37.778 (+0.015) | 33.465 (−0.022) | 32.102 (+0.024) | – |
