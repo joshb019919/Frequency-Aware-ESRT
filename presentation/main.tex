@@ -1,0 +1,283 @@
+% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{bibliography item}[text]
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+
+\graphicspath{{figs/}}
+
+\newcommand{\best}[1]{\textbf{#1}}
+
+\title[Frequency-Aware ESRT]{Frequency-Aware ESRT for Single-Image Super-Resolution}
+\subtitle{CSC 725 Final Project}
+\author{Abdullah Sharfuddin \and Josh Borthick}
+\institute{Computer Science Department, Missouri State University}
+\date{December 2026}
+
+\begin{document}
+
+% ------------------------------------------------------------------ 1
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ------------------------------------------------------------------ 2   (~0:45)
+\begin{frame}{Problem and Goal}
+  \begin{itemize}
+    \item Single-image super-resolution (SR): recover a high-resolution (HR) image
+          from one low-resolution (LR) input; here $\times 2$.
+    \item Classic CNNs: SRCNN \cite{dong2016srcnn}, FSRCNN \cite{dong2016fsrcnn}.
+          Lightweight transformer: \textbf{ESRT} \cite{lu2022esrt} (0.68M parameters in our build).
+    \item \textbf{Question:} does making ESRT's high-frequency path explicit
+          (Haar wavelet \cite{mallat1989wavelet}) and training with a
+          frequency-domain loss improve it, at the same size and training budget?
+  \end{itemize}
+  \vspace{0.3em}
+  \begin{columns}[c]
+    \column{0.55\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{srcnn.png}\\
+    {\scriptsize SRCNN data flow \cite{dong2016srcnn} (figure from the proposal slides).}
+    \column{0.42\textwidth}
+    \begin{block}{Contributions}
+      \begin{enumerate}
+        \item Haar-DWT variant of ESRT's frequency split
+        \item FFT-L1 frequency-aware loss
+        \item Window attention (stretch)
+      \end{enumerate}
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 3   (~1:00)
+\begin{frame}{Background: ESRT}
+  \centering
+  \includegraphics[width=0.62\linewidth]{esrt_arch.png}\\[-0.2em]
+  {\scriptsize Block diagram from the proposal slides (drawn with Claude AI \cite{claude2026diagrams}).}
+  \vspace{0.3em}
+  \begin{itemize}
+    \item \textbf{HPB} (high-preserving block): high-frequency module (HFM) with $k{=}2$:
+          $P_{\text{high}} = X - \mathrm{Up}(\mathrm{AvgPool}_2(X))$;
+          the low band goes through 5 shared-weight ARFBs at half resolution.
+    \item \textbf{ET}: efficient transformer on $3{\times}3$ patch tokens; \emph{feature split}
+          cuts the token sequence into $s{=}4$ contiguous strips (memory $N^2 \to N^2/s$).
+    \item Original recipe: DIV2K, L1 loss \cite{agustsson2017div2k}.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 4   (~1:15)
+\begin{frame}{Proposed Changes}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{changes_overview.png}\\
+    {\scriptsize Proposal overview figure.}
+    \column{0.46\textwidth}
+    \begin{enumerate}
+      \item[\textbf{(1)}] \textbf{Wavelet HFM.} AvgPool/upsample/subtract is a lossy
+        low-pass. Replace with an exact orthonormal Haar DWT:
+        $[X_{LL},X_{LH},X_{HL},X_{HH}]$; LL $\to$ low branch,
+        three detail bands $\to$ high branch, fuse with the \emph{inverse} DWT.
+      \item[\textbf{(2)}] \textbf{Frequency loss.}
+        $\mathcal{L}=\lVert\hat Y-Y\rVert_1+\lambda\,\lVert\mathcal F(\hat Y)-\mathcal F(Y)\rVert_1$
+        (2-D FFT); no change to model size or inference cost
+        (cf.\ focal frequency loss \cite{jiang2021focal}).
+      \item[\textbf{(3)}] \textbf{Window attention} (stretch): Swin-style
+        $M{\times}M$ windows \cite{liu2021swin,liang2021swinir} instead of strips.
+    \end{enumerate}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 5   (~1:30)
+\begin{frame}{Where the Code Changes Landed: Planned vs.\ Actual}
+  \scriptsize
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}p{0.2\linewidth}p{0.27\linewidth}p{0.47\linewidth}@{}}
+    \toprule
+    \textbf{Change} & \textbf{Proposal said} & \textbf{What actually changed} \\
+    \midrule
+    (1) Wavelet HFM
+      & new \texttt{model/wavelet.py}; \emph{replace} \texttt{Updownblock}
+      & \texttt{model/dwt.py} (name differs; adds \texttt{pad\_even} for odd sizes).
+        \texttt{Updownblock} was \emph{extended, not replaced}: a \texttt{freq} switch
+        keeps the original path bit-identical; \texttt{Un}/\texttt{ESRT} constructors
+        and \texttt{make\_model} also edited to pass flags. \\
+    (2) Frequency loss
+      & class in \texttt{utils.py}; use in \texttt{train.py}; CLI flag
+      & new \texttt{losses.py} (\texttt{fft\_l1}, \texttt{FrequencyAwareLoss}, orthonormal FFT in fp32);
+        \texttt{utils.py} untouched for this. \texttt{train.py} + \texttt{--freq\_loss\_lambda} as planned. \\
+    (3) Window attention
+      & alter/add to \texttt{EffAttention} in \texttt{util/transformer.py}
+      & new \texttt{WindowAttention} class (\texttt{EffAttention} untouched), picked via
+        \texttt{MLABlock(attn=...)}; \emph{extra} plumbing in \texttt{model/esrt.py}
+        (\texttt{--attn}, window size 24, shift). \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textbf{Extra changes the proposal did not list}} \\
+    & & DWT high-path variants (\texttt{--conv 1/3/band}, \texttt{--dwt\_skip}, \texttt{--ll\_norm},
+        \texttt{--global\_res}); \texttt{metrics\_freq.py} and \texttt{plotting.py};
+        multi-set validation/test (\texttt{train.py}, \texttt{test.py}); \texttt{experiments.py} and run
+        scripts; bf16 AMP. \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ------------------------------------------------------------------ 6   (~1:00)
+\begin{frame}{Where the Plan Was Wrong or Needed More}
+  \begin{itemize}
+    \item \textbf{Plain DWT swap was not enough.} In a first 10-epoch sweep, plain Haar DWT variants
+          reached 34.5--35.6\,dB versus 36.36\,dB for the original low-pass split. Fixes needed in
+          \texttt{Updownblock}, not in a new file:
+      \begin{itemize}
+        \item a residual around the high path (\texttt{--dwt\_skip}),
+        \item LL amplitude normalisation: orthonormal LL is $2\times$ the average-pool scale
+              (\texttt{--ll\_norm}),
+        \item 1$\times$1 / 3$\times$3 / per-band mixing of the 3 detail bands (\texttt{--conv}).
+      \end{itemize}
+    \item \textbf{Input channels.} Proposal: Y-only network ($1{\times}H{\times}W$).
+          Code: ESRT's RGB head (3$\to$32 conv) is unchanged; PSNR/SSIM are on Y.
+    \item \textbf{Scope of runs.} $\lambda$ planned $\{0.01,0.05,0.1\}$; run
+          $\{0.1,0.5,1,1.5\}$ ($\lambda{=}0.05$ was started but not finished).
+          Only $\times 2$ was trained (no $\times 4$); test on Set5 plus BSDS300 and Manga109
+          \cite{bevilacqua2012set5,martin2001bsds,matsui2017manga109}.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 7   (~0:45)
+\begin{frame}{Experimental Setup}
+  \begin{itemize}
+    \item Train: DIV2K \cite{agustsson2017div2k}, $\times 2$, patch 96, batch 16, Adam (lr $2{\times}10^{-4}$,
+          StepLR $\gamma{=}0.5$), L1 loss (+ FFT-L1 where noted), bf16 autocast, seed 1.
+    \item Validation during training: Set14 and Set5 \cite{zeyde2010set14,bevilacqua2012set5}.
+          Test: Set5, BSDS300 (100 images), Manga109 (109 pages); Y-channel PSNR/SSIM.
+    \item Three training budgets, so \textbf{compare only within a table}:
+      \begin{center}
+      \small
+      \begin{tabular}{lll}
+        \toprule
+        Group & Epochs & LR step \\
+        \midrule
+        Wavelet variants (Table 1)         & 1000 & 200 \\
+        FFT loss / window attention (Table 2) & 200  & 50  \\
+        DWT + FFT loss (500 + 500, resumed) & 1000 & 200 \\
+        \bottomrule
+      \end{tabular}
+      \end{center}
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 8   (~1:15)
+\begin{frame}{Result 1: Wavelet (DWT) Split, 1000 Epochs}
+  \centering
+  \small
+  \begin{tabular}{lrcccc}
+    \toprule
+    Variant & Params & Set5 & Set5 SSIM & BSDS300 & Manga109 \\
+    \midrule
+    Low-pass (original ESRT)        & 677,783 & 37.763 & 0.9588 & 32.078 & 37.292 \\
+    DWT, 1$\times$1 conv, LL norm   & 690,071 & 37.773 & 0.9590 & 32.082 & 37.299 \\
+    DWT, 3$\times$3 conv, skip+norm & 763,799 & 37.802 & 0.9590 & 32.074 & 37.279 \\
+    DWT, per-band, skip+norm        & 671,639 & 37.765 & 0.9590 & 32.083 & 37.304 \\
+    DWT, 3$\times$3, skip+norm, + FFT $\lambda{=}1.5$ & 763,799 & \best{37.840} & \best{0.9592} & \best{32.099} & \best{37.352} \\
+    \bottomrule
+  \end{tabular}\\[0.3em]
+  {\scriptsize PSNR in dB, Y channel, $\times 2$. Bold = best in column.}
+  \vspace{0.4em}
+  \includegraphics[width=0.92\linewidth]{val_curves_1000ep.png}
+  \begin{itemize}
+    \item L1-only DWT variants: at most +0.04\,dB on Set5 and within $\pm 0.02$\,dB on BSDS300 and Manga109.
+    \item Adding the FFT loss to the DWT 3$\times$3 model is best in every column: $+0.077$\,dB Set5,
+          $+0.021$\,dB BSDS300, $+0.060$\,dB Manga109 over low-pass. Trained 500 epochs, then resumed
+          for 500 (optimizer state reset); there is no L1-only low-pass run with the FFT loss at 1000 epochs
+          in this table, so the gain is from DWT and FFT loss together.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 9   (~1:15)
+\begin{frame}{Result 2: FFT Loss and Window Attention, 200 Epochs}
+  \centering
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    Model (200 ep, LR step 50) & Set5 & Set5 SSIM & BSDS300 & Manga109 \\
+    \midrule
+    L1 only (low-pass baseline)          & 37.515 & 0.9579 & 31.887 & 36.720 \\
+    + FFT loss, $\lambda=0.1$            & 37.533 & 0.9579 & 31.883 & 36.744 \\
+    + FFT loss, $\lambda=0.5$            & 37.553 & 0.9580 & 31.903 & 36.763 \\
+    + FFT loss, $\lambda=1$              & \best{37.571} & 0.9580 & \best{31.905} & \best{36.780} \\
+    + FFT loss, $\lambda=1.5$            & 37.559 & 0.9581 & -- & -- \\
+    + window attention (24$\times$24)    & 37.499 & 0.9578 & 31.887 & 36.665 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{0.5em}
+  \begin{itemize}
+    \item FFT loss: +0.02 to +0.06\,dB on Set5 and +0.02 to +0.06\,dB on Manga109; BSDS300 is flat.
+          Single seed, so these gains are small relative to run-to-run noise.
+    \item A $\lambda{=}1.5$ run with LR step 200 scored 37.712\,dB on Set5 (37.059 on Manga109):
+          the schedule, not the loss, explains most of that jump, which is why the
+          step-50 rerun is shown.
+    \item Window attention: no gain (Set5 $-0.016$\,dB, Manga109 $-0.055$\,dB).
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 10  (~1:00)
+\begin{frame}{Result 3: Does It Show Up in the Frequency Domain?}
+  \begin{columns}[c]
+    \column{0.5\textwidth}
+    \small
+    \begin{tabular}{lccc}
+      \toprule
+      Set5, $\times2$ & HF power & HFEN & LPIPS \\
+       & ratio$\uparrow$ & $\downarrow$ & $\downarrow$ \\
+      \midrule
+      Low-pass (1000 ep)        & 0.592 & 0.0689 & 0.0565 \\
+      DWT 3$\times$3 (1000 ep)  & 0.585 & 0.0688 & 0.0570 \\
+      DWT per-band (1000 ep)    & \best{0.608} & 0.0688 & \best{0.0561} \\
+      DWT 3$\times$3 + FFT $\lambda{=}1.5$ (1000 ep) & 0.599 & \best{0.0681} & 0.0563 \\
+      \bottomrule
+    \end{tabular}\\[0.4em]
+    {\scriptsize HF power ratio: SR/HR spectral power over the upper half of the radial frequency range (1 = perfect). HFEN, LPIPS \cite{zhang2018lpips}.}
+    \begin{itemize}
+      \item Outputs still lose about 40\% of the high-frequency power (ratio $\approx$ 0.6) in every model.
+            DWT + FFT has the lowest HFEN; per-band DWT has the best power ratio and LPIPS. Differences are small.
+    \end{itemize}
+    \column{0.5\textwidth}
+    \includegraphics[width=\linewidth]{freq_dwt_fl1.5.png}\\
+    {\scriptsize Subband error, power ratio by radial band and perceptual metrics (DISTS \cite{ding2022dists}), DWT+FFT model.}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------------ 11  (~0:45)
+\begin{frame}{Conclusions}
+  \begin{itemize}
+    \item \textbf{Implemented all three proposal changes} (DWT split, FFT loss, window attention);
+          the edits landed in a different place than planned for the loss
+          (\texttt{losses.py}) and the wavelet code (\texttt{model/dwt.py}), and grew beyond the plan in
+          \texttt{model/esrt.py}.
+    \item \textbf{Best model: DWT 3$\times$3 + FFT loss} (1000 epochs): 37.84\,dB Set5, 32.10\,dB BSDS300,
+          37.35\,dB Manga109, i.e.\ $+0.08$, $+0.02$, $+0.06$\,dB over low-pass at the same epoch count.
+    \item \textbf{Honest result: gains are small.} L1-only DWT $\le$ +0.04\,dB on Set5 and none on BSDS300/Manga109;
+          FFT loss alone (200 epochs) $\le$ +0.06\,dB; window attention $\le 0$. All above the 34\,dB course target;
+          single seed, so gains this size may be noise.
+    \item \textbf{What mattered:} a naive DWT swap hurt, and needed a residual and LL scaling to
+          match the baseline. LR schedule moved Set5 PSNR more (0.15\,dB) than any of our changes.
+    \item \textbf{Next:} multiple seeds, a 1000-epoch low-pass + FFT loss run to separate the DWT and FFT contributions, $\times4$, and the
+          bilinear/bicubic baselines.
+  \end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------------ 12
+\begin{frame}[allowframebreaks]{References}
+  \tiny
+  \bibliographystyle{ieeetr}
+  \bibliography{refs}
+\end{frame}
+
+\end{document}
