@@ -136,6 +136,8 @@ def train_cmd(name, flags, a, patch=96):
     cmd.append("--fast" if a.fast else "--no-fast")
     if a.no_amp:
         cmd.append("--no_amp")
+    if getattr(a, "step_size", None):  # LR halves every N epochs (train.py default 200)
+        cmd += ["--step_size", str(a.step_size)]
     if name != "lowpass":  # compare against the lowpass baseline of the same run when it has finished
         ref = os.path.join(exp_dir("lowpass", a.run_id), "history.json")
         if os.path.exists(ref):
@@ -289,6 +291,8 @@ def main(argv=None):
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--val_every", type=int, default=5)
+    p.add_argument("--step_size", type=int, default=None,
+                   help="LR decay interval in epochs, passed to train.py (default: train.py's 200)")
     p.add_argument("--test_hr_folder", default="Test_Datasets/Set5/")
     p.add_argument("--test_lr_folder", default=None)
     p.add_argument("--dwt_tweaks", default="norm,skipnorm",
