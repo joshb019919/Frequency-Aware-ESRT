@@ -142,6 +142,35 @@ python experiments.py --root /data/data/div2k --epochs 10 --only '' --dwt_tweaks
 python experiments.py --root /data/data/div2k --epochs 1000 --run_id run_20261125_122259
 ```
 
+## FFT-loss and window-attention runs (200-epoch sweeps)
+
+`--freq_loss_lambda L` (train.py) adds `L * FFT-L1` to the L1 loss; `--attn window` (train/test) swaps in spatial window attention. `experiments.py --freq_lambdas 0.1,0.5,1` adds a `<config>_fl<L>` copy of every config, and `--window` adds a `<config>_win` copy.
+
+The 200-epoch sweeps (folders `final_results/*_e200`) were run with `experiments.py` directly, one run folder per GPU. They were first run with `scripts/run_fft_experiments.sh` / `run_window_experiments.sh`, which no longer exist: the 1000-epoch runs use `scripts/run_fft.sh`, `run_window.sh`, `run_dwt_fft.sh`, `run_dwt_window.sh`, `run_fft_window.sh`, `run_dwt_fft_window.sh` and `run_baselines.sh` (see `FFT_EXPERIMENTS.md`). The `_e200` suffix keeps these 200-epoch results apart from the 1000-epoch folders of the same config name.
+
+```bash
+# FFT-loss sweep on lowpass: 200 epochs, GPU 0, lambdas 0.1, 0.5, 1 (LR step 50; run folder experiment/run_fft_e200_gpu0)
+python experiments.py --root /data/data/div2k --epochs 200 --run_id run_fft_e200_gpu0 --only lowpass --freq_lambdas 0.1,0.5,1 --step_size 50
+
+# FFT loss with lambda 1.5 (finished configs are skipped); for the LR-step-200 variant omit --step_size
+python experiments.py --root /data/data/div2k --epochs 200 --run_id run_fft_e200_gpu0 --only lowpass_fl1.5 --freq_lambdas 1.5
+
+# window attention alone (lowpass_win), 200 epochs
+python experiments.py --root /data/data/div2k --epochs 200 --run_id run_window_e200_gpu0 --only lowpass_win --window --step_size 50
+
+# DWT + FFT loss, 500 epochs (the 1000-epoch continuation reuses the epoch-500 weights via train.py --pretrained ... --start-epoch 501)
+python experiments.py --root /data/data/div2k --epochs 500 --run_id run_dwt_fft_e500_gpu0 --only dwt_c3_gr1_skipnorm_fl1.5 --freq_lambdas 1.5
+
+# re-test one 200-epoch checkpoint on BSDS300 and Manga109 into its own folder (lowpass shown; add the variant flags for others)
+for s in bsds300 manga109; do
+  python test.py --test_sets $s --checkpoint experiment/run_fft_e200_gpu0/exp_lowpass/epoch_200.pth --upscale_factor 2 \
+      --output_folder results/run_fft_e200_gpu0_retest/exp_lowpass \
+      --plot_path experiment/run_fft_e200_gpu0/exp_lowpass_retest/$s/test_x2.png
+done
+```
+
+Note: old `experiment/run_*_gpu0/exp_lowpass` folders may hold a copy of the 1000-epoch `final_results/lowpass/` test results (the former `seed_reference` step). With `EPOCHS=200` those test folders are stale; re-test the 200-epoch lowpass as above before comparing on BSDS300/Manga109.
+
 ## main.py
 
 ```bash
