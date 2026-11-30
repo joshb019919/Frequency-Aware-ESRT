@@ -4,6 +4,47 @@ __pycache__/
 *$py.class
 
 experiments/
+# Run folders written by train.py / experiments.py / test.py (checkpoints, logs, SR images).
+# Finished results are copied to final_results/, which is tracked.
+experiment/
+results/
+# Dataset folders filled by scripts/download_data.sh (licence terms vary, ~20 GB): never commit the data,
+# only the empty placeholder (.gitkeep) so the folders exist after a clone.
+/Test_Datasets/*
+!/Test_Datasets/.gitkeep
+/div2k/*
+!/div2k/.gitkeep
+/set14/*
+!/set14/.gitkeep
+/bsds300/*
+!/bsds300/.gitkeep
+/manga109/*
+!/manga109/.gitkeep
+/downloads/
+
+# More dataset names / converted .npy data, wherever they end up inside the repo.
+/[Ss]et5*/
+/[Ss]et14*/
+/[Bb]100/
+/BSDS300/
+/[Uu]rban100/
+/[Mm]anga109*/
+/DIV2K*/
+/DF2K*/
+/data_cache/
+*.npy
+
+# final_results/ is tracked, but only the generated graphs/metrics, never SR output or test images.
+# Any image in it is ignored except the training/test/frequency plots below.
+final_results/**/*.jpg
+final_results/**/*.jpeg
+final_results/**/*.bmp
+final_results/**/*.png
+!final_results/**/curves.png
+!final_results/**/freq_curves.png
+!final_results/**/test_x2.png
+!final_results/**/test_x2_freq.png
+!final_results/experiments_*_curves.png
 
 # C extensions
 *.so
