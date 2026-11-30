@@ -1,0 +1,548 @@
+{
+ "ARMS": {
+  "dir": "ARMS",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "AisazuNihaIrarenai": {
+  "dir": "AisazuNihaIrarenai",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "AkkeraKanjinchou": {
+  "dir": "AkkeraKanjinchou",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Akuhamu": {
+  "dir": "Akuhamu",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "AosugiruHaru": {
+  "dir": "AosugiruHaru",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "AppareKappore": {
+  "dir": "AppareKappore",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Arisa": {
+  "dir": "Arisa",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "BEMADER_P": {
+  "dir": "BEMADER_P",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "BakuretsuKungFuGirl": {
+  "dir": "BakuretsuKungFuGirl",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Belmondo": {
+  "dir": "Belmondo",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "BokuHaSitatakaKun": {
+  "dir": "BokuHaSitatakaKun",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "BurariTessenTorimonocho": {
+  "dir": "BurariTessenTorimonocho",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "ByebyeC-BOY": {
+  "dir": "ByebyeC-BOY",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Count3DeKimeteAgeru": {
+  "dir": "Count3DeKimeteAgeru",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "DollGun": {
+  "dir": "DollGun",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Donburakokko": {
+  "dir": "Donburakokko",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "DualJustice": {
+  "dir": "DualJustice",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "EienNoWith": {
+  "dir": "EienNoWith",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "EvaLady": {
+  "dir": "EvaLady",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "EverydayOsakanaChan": {
+  "dir": "EverydayOsakanaChan",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "GOOD_KISS_Ver2": {
+  "dir": "GOOD_KISS_Ver2",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "GakuenNoise": {
+  "dir": "GakuenNoise",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "GarakutayaManta": {
+  "dir": "GarakutayaManta",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "GinNoChimera": {
+  "dir": "GinNoChimera",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Hamlet": {
+  "dir": "Hamlet",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HanzaiKousyouninMinegishiEitarou": {
+  "dir": "HanzaiKousyouninMinegishiEitarou",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HaruichibanNoFukukoro": {
+  "dir": "HaruichibanNoFukukoro",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HarukaRefrain": {
+  "dir": "HarukaRefrain",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HealingPlanet": {
+  "dir": "HealingPlanet",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HeiseiJimen": {
+  "dir": "HeiseiJimen",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HighschoolKimengumi_vol01": {
+  "dir": "HighschoolKimengumi_vol01",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HighschoolKimengumi_vol20": {
+  "dir": "HighschoolKimengumi_vol20",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HinagikuKenzan": {
+  "dir": "HinagikuKenzan",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "HisokaReturns": {
+  "dir": "HisokaReturns",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "JangiriPonpon": {
+  "dir": "JangiriPonpon",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "JijiBabaFight": {
+  "dir": "JijiBabaFight",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Joouari": {
+  "dir": "Joouari",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Jyovolley": {
+  "dir": "Jyovolley",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "KarappoHighschool": {
+  "dir": "KarappoHighschool",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "KimiHaBokuNoTaiyouDa": {
+  "dir": "KimiHaBokuNoTaiyouDa",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "KoukouNoHitotachi": {
+  "dir": "KoukouNoHitotachi",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "KuroidoGanka": {
+  "dir": "KuroidoGanka",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "KyokugenCyclone": {
+  "dir": "KyokugenCyclone",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "LancelotFullThrottle": {
+  "dir": "LancelotFullThrottle",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "LoveHina_vol01": {
+  "dir": "LoveHina_vol01",
+  "page": "000.jpg",
+  "side": "L"
+ },
+ "LoveHina_vol14": {
+  "dir": "LoveHina_vol14",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MAD_STONE": {
+  "dir": "MAD_STONE",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MadouTaiga": {
+  "dir": "MadouTaiga",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MagicStarGakuin": {
+  "dir": "MagicStarGakuin",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MagicianLoad": {
+  "dir": "MagicianLoad",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MariaSamaNihaNaisyo": {
+  "dir": "MariaSamaNihaNaisyo",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MayaNoAkaiKutsu": {
+  "dir": "MayaNoAkaiKutsu",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MemorySeijin": {
+  "dir": "MemorySeijin",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MeteoSanStrikeDesu": {
+  "dir": "MeteoSanStrikeDesu",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MiraiSan": {
+  "dir": "MiraiSan",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MisutenaideDaisy": {
+  "dir": "MisutenaideDaisy",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MoeruOnisan_vol01": {
+  "dir": "MoeruOnisan_vol01",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MoeruOnisan_vol19": {
+  "dir": "MoeruOnisan_vol19",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MomoyamaHaikagura": {
+  "dir": "MomoyamaHaikagura",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MukoukizuNoChonbo": {
+  "dir": "MukoukizuNoChonbo",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "MutekiBoukenSyakuma": {
+  "dir": "MutekiBoukenSyakuma",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Nekodama": {
+  "dir": "Nekodama",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "NichijouSoup": {
+  "dir": "NichijouSoup",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Ningyoushi": {
+  "dir": "Ningyoushi",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "OL_Lunch": {
+  "dir": "OL_Lunch",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "OhWareraRettouSeitokai": {
+  "dir": "OhWareraRettouSeitokai",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "PLANET7": {
+  "dir": "PLANET7",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "ParaisoRoad": {
+  "dir": "ParaisoRoad",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "PikaruGenkiDesu": {
+  "dir": "PikaruGenkiDesu",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "PlatinumJungle": {
+  "dir": "PlatinumJungle",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "PrayerHaNemurenai": {
+  "approx": true,
+  "dir": "PrayerHaNemurenai",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "PrismHeart": {
+  "dir": "PrismHeart",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "PsychoStaff": {
+  "dir": "PsychoStaff",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Raphael": {
+  "dir": "Raphael",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "ReveryEarth": {
+  "dir": "ReveryEarth",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "RinToSiteSippuNoNaka": {
+  "dir": "RinToSiteSippuNoNaka",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "RisingGirl": {
+  "dir": "RisingGirl",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "Saisoku": {
+  "dir": "Saisoku",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "SaladDays_vol01": {
+  "dir": "SaladDays_vol01",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "SaladDays_vol18": {
+  "dir": "SaladDays_vol18",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "SamayoeruSyonenNiJunaiWo": {
+  "dir": "SamayoeruSyonenNiJunaiWo",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "SeisinkiVulnus": {
+  "dir": "SeisinkiVulnus",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "ShimatteIkouze_vol01": {
+  "dir": "ShimatteIkouze_vol01",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "ShimatteIkouze_vol26": {
+  "dir": "ShimatteIkouze_vol26",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "SonokiDeABC": {
+  "dir": "SonokiDeABC",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "SyabondamaKieta": {
+  "dir": "SyabondamaKieta",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TaiyouNiSmash": {
+  "dir": "TaiyouNiSmash",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TapkunNoTanteisitsu": {
+  "dir": "TapkunNoTanteisitsu",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TasogareTsushin": {
+  "dir": "TasogareTsushin",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TennenSenshiG": {
+  "dir": "TennenSenshiG",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TensiNoHaneToAkumaNoShippo": {
+  "dir": "TensiNoHaneToAkumaNoShippo",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TetsuSan": {
+  "dir": "TetsuSan",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "ThatsIzumiko_000": {
+  "dir": "That'sIzumiko",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TotteokiNoABC": {
+  "dir": "TotteokiNoABC",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "ToutaMairimasu": {
+  "dir": "ToutaMairimasu",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TouyouKidan": {
+  "dir": "TouyouKidan",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "TsubasaNoKioku": {
+  "dir": "TsubasaNoKioku",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "UchiNoNyansDiary_000": {
+  "dir": "UchiNoNyan'sDiary",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "UchuKigekiM774": {
+  "dir": "UchuKigekiM774",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "UltraEleven": {
+  "dir": "UltraEleven",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "UnbalanceTokyo": {
+  "dir": "UnbalanceTokyo",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "WarewareHaOniDearu": {
+  "dir": "WarewareHaOniDearu",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "YamatoNoHane": {
+  "dir": "YamatoNoHane",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "YasasiiAkuma": {
+  "dir": "YasasiiAkuma",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "YouchienBoueigumi": {
+  "dir": "YouchienBoueigumi",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "YoumaKourin": {
+  "dir": "YoumaKourin",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "YukiNoFuruMachi": {
+  "dir": "YukiNoFuruMachi",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "YumeNoKayoiji": {
+  "dir": "YumeNoKayoiji",
+  "page": "000.jpg",
+  "side": "R"
+ },
+ "YumeiroCooking": {
+  "dir": "YumeiroCooking",
+  "page": "000.jpg",
+  "side": "R"
+ }
+}
