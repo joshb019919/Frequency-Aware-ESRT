@@ -12,35 +12,34 @@
 
 \begin{document}
 
-\begin{frame}[t]{Set5 $\times 2$: All Experiments, Frequency and Perceptual Metrics}
+\begin{frame}[t]{Set5 $\times 2$: 1000-Epoch Runs, Frequency and Perceptual Metrics}
   \centering
   \setlength{\tabcolsep}{2.5pt}
   \renewcommand{\arraystretch}{1.1}
   \vspace{-0.2em}
   \resizebox{\linewidth}{!}{%
-  \begin{tabular}{@{}l*{13}{c}@{}}
+  \begin{tabular}{@{}l*{9}{c}@{}}
     \toprule
-\textbf{Metric} & \rotatebox{60}{Low-pass / 1000} & \rotatebox{60}{DWT c1 / 1000} & \rotatebox{60}{DWT c3 / 1000} & \rotatebox{60}{DWT cband / 1000} & \rotatebox{60}{DWT c3 + FFT / 1000} & \rotatebox{60}{DWT c3 + FFT / 500} & \rotatebox{60}{Low-pass / 200} & \rotatebox{60}{+FFT 0.1 / 200} & \rotatebox{60}{+FFT 0.5 / 200} & \rotatebox{60}{+FFT 1 / 200} & \rotatebox{60}{+FFT 1.5 / 200 (s200)} & \rotatebox{60}{+FFT 1.5 / 200 (s50)} & \rotatebox{60}{+Window / 200} \\
+\textbf{Metric} & \rotatebox{60}{Low-pass} & \rotatebox{60}{DWT c1} & \rotatebox{60}{DWT c3} & \rotatebox{60}{DWT cband} & \rotatebox{60}{DWT c3 + FFT} & \rotatebox{60}{DWT c3 + Win} & \rotatebox{60}{DWT cband + Win} & \rotatebox{60}{DWT c3 + Win + FFT} & \rotatebox{60}{DWT cband + Win + FFT} \\
 \midrule
-PSNR (dB)$\uparrow$ & 37.763 & 37.773 & 37.802 & 37.765 & \textbf{37.840} & 37.775 & 37.515 & 37.533 & 37.553 & 37.571 & 37.712 & 37.559 & 37.499 \\
-SSIM$\uparrow$ & 0.9588 & 0.9590 & 0.9590 & 0.9590 & \textbf{0.9592} & 0.9590 & 0.9579 & 0.9579 & 0.9580 & 0.9580 & 0.9585 & 0.9581 & 0.9578 \\
-Haar HH rel.\ err.$\downarrow$ & 0.5674 & 0.5692 & 0.5684 & 0.5677 & \textbf{0.5624} & 0.5681 & 0.5812 & 0.5796 & 0.5784 & 0.5745 & 0.5673 & 0.5769 & 0.5824 \\
-db2 HH rel.\ err.$\downarrow$ & 0.6110 & 0.6105 & 0.6085 & 0.6062 & \textbf{0.6032} & 0.6110 & 0.6181 & 0.6191 & 0.6163 & 0.6124 & 0.6111 & 0.6164 & 0.6219 \\
-bior2.2 HH rel.\ err.$\downarrow$ & 0.7775 & 0.7786 & 0.7764 & 0.7715 & \textbf{0.7669} & 0.7784 & 0.7854 & 0.7880 & 0.7834 & 0.7792 & 0.7788 & 0.7825 & 0.7935 \\
-HF power ratio$\uparrow$ & 0.5921 & 0.6017 & 0.5850 & 0.6085 & 0.5987 & \textbf{0.6174} & 0.5939 & 0.5810 & 0.5858 & 0.5750 & 0.5731 & 0.5869 & 0.5851 \\
-LSD (dB)$\downarrow$ & 3.918 & 3.845 & 3.984 & 3.818 & 3.951 & \textbf{3.760} & 3.884 & 3.985 & 4.061 & 4.082 & 4.234 & 4.097 & 3.891 \\
-HFEN$\downarrow$ & 0.0689 & 0.0686 & 0.0688 & 0.0688 & \textbf{0.0681} & 0.0685 & 0.0716 & 0.0713 & 0.0712 & 0.0709 & 0.0697 & 0.0709 & 0.0713 \\
-GMSD$\downarrow$ & 0.0081 & 0.0082 & 0.0080 & 0.0084 & 0.0081 & \textbf{0.0079} & 0.0088 & 0.0089 & 0.0087 & 0.0085 & 0.0082 & 0.0086 & 0.0084 \\
-LPIPS$\downarrow$ & 0.0565 & 0.0564 & 0.0570 & 0.0561 & 0.0563 & \textbf{0.0555} & 0.0594 & 0.0598 & 0.0591 & 0.0593 & 0.0595 & 0.0599 & 0.0580 \\
-DISTS$\downarrow$ & 0.0821 & 0.0817 & 0.0816 & 0.0817 & \textbf{0.0805} & 0.0811 & 0.0831 & 0.0830 & 0.0822 & 0.0809 & \textbf{0.0805} & 0.0820 & 0.0833 \\
+PSNR (dB)$\uparrow$ & 37.763 & 37.773 & 37.802 & 37.765 & \textbf{37.840} & 37.787 & 37.792 & 37.830 & 37.828 \\
+SSIM$\uparrow$ & 0.9588 & 0.9590 & 0.9590 & 0.9590 & \textbf{0.9592} & 0.9589 & 0.9590 & \textbf{0.9592} & 0.9591 \\
+Haar HH rel.\ err.$\downarrow$ & 0.5674 & 0.5692 & 0.5684 & 0.5677 & \textbf{0.5624} & 0.5704 & 0.5714 & 0.5659 & 0.5626 \\
+db2 HH rel.\ err.$\downarrow$ & 0.6110 & 0.6105 & 0.6085 & 0.6062 & \textbf{0.6032} & 0.6111 & 0.6128 & 0.6101 & 0.6039 \\
+bior2.2 HH rel.\ err.$\downarrow$ & 0.7775 & 0.7786 & 0.7764 & 0.7715 & \textbf{0.7669} & 0.7788 & 0.7834 & 0.7760 & 0.7679 \\
+HF power ratio$\uparrow$ & 0.5921 & 0.6017 & 0.5850 & 0.6085 & 0.5987 & 0.6040 & \textbf{0.6355} & 0.6175 & 0.6176 \\
+LSD (dB)$\downarrow$ & 3.918 & 3.845 & 3.984 & 3.818 & 3.951 & 3.774 & \textbf{3.563} & 3.739 & 3.803 \\
+HFEN$\downarrow$ & 0.0689 & 0.0686 & 0.0688 & 0.0688 & \textbf{0.0681} & 0.0686 & 0.0686 & 0.0682 & 0.0683 \\
+GMSD$\downarrow$ & 0.0081 & 0.0082 & 0.0080 & 0.0084 & 0.0081 & 0.0081 & 0.0080 & \textbf{0.0079} & \textbf{0.0079} \\
+LPIPS$\downarrow$ & 0.0565 & 0.0564 & 0.0570 & 0.0561 & 0.0563 & 0.0555 & \textbf{0.0544} & 0.0551 & 0.0551 \\
+DISTS$\downarrow$ & 0.0821 & 0.0817 & 0.0816 & 0.0817 & 0.0805 & 0.0815 & 0.0819 & 0.0807 & \textbf{0.0803} \\
     \bottomrule
   \end{tabular}}
   \vspace{0.3em}
 
-  {\scriptsize Column labels: method / training epochs. DWT c1/c3/cband = 1$\times$1, 3$\times$3 or per-band conv on the DWT high path
-  (with skip and LL-norm for c3, cband; LL-norm for c1); ``+FFT $\lambda$'' = L1 + $\lambda$ FFT-L1 loss; s200/s50 = LR step size.
-  Bold = best per row (higher for $\uparrow$, lower for $\downarrow$). Mean over the 5 Set5 images, Y channel. Compare within a
-  training length only. All 40 metrics: \texttt{final\_results/metrics\_set5\_all\_runs.csv}.}
+  {\scriptsize All runs trained 1000 epochs (LR step 200). DWT c1/c3/cband = 1$\times$1, 3$\times$3 or per-band conv on the DWT high path
+  (with skip and LL-norm for c3, cband; LL-norm for c1); ``+FFT'' = L1 + 1.5 FFT-L1 loss; Win = 24$\times$24 shifted-window attention. DWT c3 + FFT was trained 500 epochs, then resumed to 1000 (optimizer state reset).
+  Bold = best per row (higher for $\uparrow$, lower for $\downarrow$). Mean over the 5 Set5 images, Y channel. All 40 metrics: \texttt{final\_results/metrics\_set5\_all\_runs.csv}.}
 \end{frame}
 
 \end{document}
