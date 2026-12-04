@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Seed repeats over the full combination grid
 #   {lowpass, DWT c3 (skip+norm), DWT cband (skip+norm)} x {no window, window} x {L1, L1 + 1.5 * FFT-L1}
-# Five of these 12 are already being run for seeds 1-4 elsewhere:
+# Five of these 12 are being run for seeds 1-4 on Josh's computer (not babbage):
 #   lowpass, dwt_c3_gr1_skipnorm_win, dwt_cband_gr1_skipnorm_win,
 #   dwt_c3_gr1_skipnorm_fl1.5_win, dwt_cband_gr1_skipnorm_fl1.5_win
 # so by default this script runs the other 7, for the same seeds 1-4:
@@ -49,8 +49,24 @@ flags() {        # model flags of a config, for test.py (the FFT loss is trainin
 for cfg in $CONFIGS; do flags "$cfg" > /dev/null; done   # fail now on a typo, not after days of training
 
 PY=${PY:-python}   # the activated env's python
-if ! $PY -c "import torch" 2>/dev/null; then
-  echo "'$PY' cannot import torch: activate the env before running this script" >&2; exit 1
+# Every package train.py/test.py import, checked before any training (pip name in brackets when it differs).
+missing=$($PY - <<'PYEOF'
+import importlib
+mods = {"torch": "torch", "torchvision": "torchvision", "numpy": "numpy", "scipy": "scipy", "skimage": "scikit-image",
+        "cv2": "opencv-python-headless", "PIL": "Pillow", "matplotlib": "matplotlib", "pywt": "PyWavelets",
+        "thop": "thop", "lpips": "lpips", "DISTS_pytorch": "DISTS_pytorch"}
+bad = []
+for m, pip in mods.items():
+    try:
+        importlib.import_module(m)
+    except Exception:
+        bad.append(pip)
+print(" ".join(bad))
+PYEOF
+) || missing="python failed to start"
+if [ -n "$missing" ]; then
+  echo "'$PY' is missing: $missing" >&2
+  echo "activate the env, then:  pip install -r requirements.txt   (torch itself: see the top of requirements.txt)" >&2; exit 1
 fi
 echo "python: $(command -v $PY)   GPU: $GPU   seeds: $SEEDS"
 echo "configs: $CONFIGS"
