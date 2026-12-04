@@ -84,9 +84,17 @@ for seed in $SEEDS; do
       echo "[$tag] training on GPU $GPU:  tail -F $LOG"
       printf '\n===== %s  %s  GPU %s  seed %s  %s  (git %s)\n' "$(date '+%F %T')" "$0" "$GPU" "$seed" "$cfg" \
         "$(git rev-parse --short HEAD)" >> "$LOG"
+      start=$(date +%s)
       CUDA_VISIBLE_DEVICES=$GPU $PY experiments.py --root div2k --run_id "$RUN" --epochs $EPOCHS --scale 2 \
         --seed "$seed" $(train_args "$cfg") --only "$cfg" --force >> "$LOG" 2>&1 || true
-      if [ ! -f "$exp/epoch_$EPOCHS.pth" ]; then echo "[$tag] training failed, see $LOG" >&2; continue; fi
+      if [ ! -f "$exp/epoch_$EPOCHS.pth" ]; then
+        echo "[$tag] training failed, see $LOG" >&2
+        if [ $(( $(date +%s) - start )) -lt 600 ]; then   # failed within 10 min: a setup problem, every run would hit it
+          echo "--- last lines of $LOG:" >&2; tail -n 30 "$LOG" >&2
+          echo "Stopped: fix the error above and re-run (finished configs are skipped)." >&2; exit 1
+        fi
+        continue
+      fi
     fi
 
     # 2. test on Set14, BSDS300, Manga109 (a set that is not on this machine is skipped)
@@ -132,5 +140,5 @@ EOF
     echo "[$tag] saved to $out"
   done
 
-  $PY scripts/summarize_results.py --root "final_results/seeds/s$seed"
+  if [ -d "final_results/seeds/s$seed" ]; then $PY scripts/summarize_results.py --root "final_results/seeds/s$seed" || true; fi
 done
