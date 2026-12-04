@@ -17,8 +17,8 @@
 #
 # Each config is trained for 1000 epochs in experiment/run_seeds_s<seed>/exp_<config>/, tested on
 # Set5/Set14/BSDS300/Manga109 and copied to final_results/seeds/s<seed>/<config>/.
-# Configs already there are skipped, so re-running resumes; a config whose train.log changed in the
-# last 15 minutes is left alone, so copies of this script on different GPUs never train the same one.
+# Configs already there are skipped, so re-running resumes; a config whose train.py is still running
+# is left alone, so copies of this script on different GPUs never train the same one.
 # Tables: python scripts/summarize_results.py --root final_results/seeds/s<seed>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -75,7 +75,7 @@ for seed in $SEEDS; do
     exp=experiment/$RUN/exp_$cfg
     out=final_results/seeds/s$seed/$cfg
     if [ -f "$out/epoch_$EPOCHS.pth" ]; then echo "[$tag] already done: $out"; continue; fi
-    if [ -n "$(find "$exp/train.log" -mmin -15 2>/dev/null)" ]; then
+    if pgrep -f -- "--save_dir $exp " > /dev/null; then   # a train.py of this config is alive (another copy of this script)
       echo "[$tag] is training right now in $exp, not started twice"; continue
     fi
 
@@ -90,7 +90,7 @@ for seed in $SEEDS; do
       if [ ! -f "$exp/epoch_$EPOCHS.pth" ]; then
         echo "[$tag] training failed, see $LOG" >&2
         if [ $(( $(date +%s) - start )) -lt 600 ]; then   # failed within 10 min: a setup problem, every run would hit it
-          echo "--- last lines of $LOG:" >&2; tail -n 30 "$LOG" >&2
+          echo "--- last lines of $exp/train.log (train.py's own output):" >&2; tail -n 40 "$exp/train.log" >&2
           echo "Stopped: fix the error above and re-run (finished configs are skipped)." >&2; exit 1
         fi
         continue
