@@ -1,0 +1,14 @@
+{
+  "config": "lowpass_fl1.5_win",
+  "seed": 1,
+  "script": "./scripts/run_seeds.sh",
+  "train_args": "--freq_lambdas 1.5 --window",
+  "model_flags": "--attn window",
+  "epochs": 1000,
+  "gpu": "0",
+  "host": "babbage",
+  "run_folder": "experiment/run_seeds_s1/exp_lowpass_fl1.5_win",
+  "test_mode": "--fast",
+  "git_commit": "b5a984c84e89a6b52137cef39aff107635e7234a",
+  "packaged": "2026-12-05T08:47:16"
+}

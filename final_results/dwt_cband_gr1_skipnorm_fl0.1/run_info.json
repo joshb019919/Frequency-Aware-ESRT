@@ -1,0 +1,12 @@
+{
+  "config": "dwt_cband_gr1_skipnorm_fl0.1",
+  "script": "./scripts/run_dwt_fft.sh",
+  "train_args": "--freq_lambdas 0.1",
+  "model_flags": "--freq dwt --conv band --global_res 1 --dwt_skip 1 --ll_norm 1",
+  "epochs": 1000,
+  "gpu": 0,
+  "run_folder": "experiment/run_dwt_fft_gpu0/exp_dwt_cband_gr1_skipnorm_fl0.1",
+  "test_mode": "--fast",
+  "git_commit": "cca660f9951964877f247e63e0441adf3f806933",
+  "packaged": "2026-11-30T01:07:30"
+}
