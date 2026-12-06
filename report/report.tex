@@ -1,0 +1,236 @@
+% Build: pdflatex report && bibtex report && pdflatex report && pdflatex report
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,url,hyperref,caption}
+\graphicspath{{../presentation/figs/}{./}}
+
+\title{Frequency-Aware ESRT: Wavelet Splitting, a Fourier-Domain Loss and\\Window Attention for Lightweight Single-Image Super-Resolution}
+\author{Abdullah Sharfuddin \and Josh Borthick\\Computer Science Department, Missouri State University\\CSC 725 Final Project}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study whether making the frequency handling of a lightweight super-resolution transformer (ESRT) explicit improves it at equal size and training budget. We implement three changes to ESRT: (1) an exact, orthonormal Haar wavelet (DWT) replacement for the average-pool/upsample high-frequency split, (2) an FFT-domain L1 loss added to the pixel loss, and (3) Swin-style shifted-window attention in place of ESRT's strip-wise feature split. All $\times 2$ models (about 0.68M parameters) are trained on DIV2K and tested on Set5, Set14, BSDS300 and Manga109 with PSNR, SSIM and a suite of wavelet-, spectrum- and perceptual-domain metrics. The best single-seed model (DWT $3{\times}3$ + FFT loss) gains $+0.08$\,dB on Set5 over the original design, but replicate runs show a run-to-run PSNR noise floor of about $0.05$\,dB, so most differences are not separable from noise. The most consistent effect is a lower LPIPS and a higher high-frequency power ratio for window attention. We report this honestly as a small and mostly inconclusive gain.
+\end{abstract}
+
+\section{Introduction}
+Single-image super-resolution (SR) recovers a high-resolution (HR) image from one low-resolution (LR) input. The difficulty is concentrated in high frequencies: fine texture and edges are discarded by downsampling, and networks trained with a pixel loss tend to predict a smooth average, losing high-frequency power. Efficient transformers such as ESRT~\cite{lu2022esrt} reach good quality with under one million parameters, and ESRT already contains a hand-made ``high-preserving'' frequency split. This raises the question we pursue:
+
+\emph{Does replacing that split by an exact wavelet decomposition, and supervising in the Fourier domain, improve a lightweight SR transformer at the same size and training budget?}
+
+Our contributions are:
+\begin{enumerate}
+  \item a Haar-DWT variant of ESRT's high-frequency module with three high-path designs and two stabilising tweaks (residual and LL normalisation);
+  \item a frequency-aware loss $\mathcal L=\lVert \hat Y-Y\rVert_1+\lambda\lVert\mathcal F(\hat Y)-\mathcal F(Y)\rVert_1$;
+  \item a shifted-window attention module with exact masking, as a stretch goal;
+  \item an evaluation framework with frequency-domain metrics and an explicit replicate-noise analysis, used to judge which differences are real.
+\end{enumerate}
+
+\section{Background}
+\subsection{ESRT}
+ESRT~\cite{lu2022esrt} maps an RGB LR image through a $3{\to}32$ convolution, one body block (\texttt{Un}), a $\times s$ pixel-shuffle upsampler and a global skip. Each \texttt{Un} chains three \emph{high-preserving blocks} (HPB, \texttt{Updownblock} in the code), concatenates their outputs, reduces them with a convolution, and applies an efficient transformer (ET) on $3{\times}3$ patch tokens (token dimension $288=32\cdot 3\cdot 3$). The ET's \emph{feature split} cuts the token sequence into $s{=}4$ contiguous segments, which are horizontal strips of the image, reducing attention memory from $N^2$ to $N^2/s$.
+
+Inside an HPB the feature map $X$ is split as $X_{\text{low}}=\mathrm{AvgPool}_2(X)$ and $P_{\text{high}}=X-\mathrm{Up}(X_{\text{low}})$ with bilinear $\mathrm{Up}$. The low band is processed by a block applied five times with shared weights at half resolution, the high band by a separate block; the results are concatenated, mixed by a $1{\times}1$ convolution and channel attention, and added to the input. Our $\times2$ build has 677,783 parameters.
+
+\subsection{Haar wavelet transform}
+The orthonormal 2-D Haar DWT~\cite{mallat1989wavelet} maps each $2{\times}2$ block $(a,b;c,d)$ to
+\[
+LL=\tfrac{a+b+c+d}{2},\; LH=\tfrac{a+b-c-d}{2},\; HL=\tfrac{a-b+c-d}{2},\; HH=\tfrac{a-b-c+d}{2},
+\]
+one low band and three directional detail bands at half resolution. It is exactly invertible and energy preserving. In contrast, the pool/upsample/subtract split of ESRT is a lossy low-pass whose ``high'' band is whatever the interpolation fails to reproduce. Note that the orthonormal LL band is $2\times$ the average-pool amplitude.
+
+\subsection{Frequency-domain losses}
+A pixel L1 loss weights all frequencies by their pixel-domain contribution, which favours the abundant low frequencies. Supervising the 2-D Fourier spectrum directly, as in focal frequency loss~\cite{jiang2021focal}, gives high-frequency coefficients an explicit gradient signal.
+
+\section{Related Work}
+SRCNN~\cite{dong2016srcnn} introduced end-to-end CNN super-resolution, and FSRCNN~\cite{dong2016fsrcnn} made it faster by operating in LR space and upsampling at the end. Transformer-based SR was popularised by SwinIR~\cite{liang2021swinir}, building on the shifted-window attention of the Swin Transformer~\cite{liu2021swin}; ESRT~\cite{lu2022esrt} is a lightweight alternative that combines CNN features with an efficient transformer and a high-frequency-preserving block. Wavelet decompositions~\cite{mallat1989wavelet} have long been used to separate bands in image processing, and Fourier-domain objectives such as the focal frequency loss~\cite{jiang2021focal} target spectral gaps in generated images. Perceptual quality is assessed with LPIPS~\cite{zhang2018lpips} and DISTS~\cite{ding2022dists}. Training uses DIV2K~\cite{agustsson2017div2k}; evaluation uses Set5~\cite{bevilacqua2012set5}, Set14~\cite{zeyde2010set14}, BSDS300~\cite{martin2001bsds} and Manga109~\cite{matsui2017manga109}. Our work differs from these in being a controlled ablation of three frequency-related changes inside one small model, with a replicate-noise analysis.
+
+\section{Methods}
+\subsection{Overview of the changes}
+Figure~\ref{fig:overview} shows where each change sits in ESRT. All three are opt-in switches that default to the original behaviour: \texttt{--freq \{lowpass,dwt\}} (with \texttt{--conv}, \texttt{--dwt\_skip}, \texttt{--ll\_norm}) replaces the split inside every \texttt{Updownblock}; \texttt{--attn \{split,window\}} replaces the attention inside the transformer block; and \texttt{--freq\_loss\_lambda} changes only the training loss. Because they touch different places (block internals, attention grouping, objective), they compose freely, which is how the DWT $\times$ FFT $\times$ window grid is built. With all switches at default the model is bit-identical to the original (verified by output and gradient equality tests), and the DWT and window switches change only the parameters listed below.
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{changes_overview.png}
+\caption{Overview of the proposed changes to ESRT (from the project proposal): wavelet high-frequency module, frequency loss, and window attention.}\label{fig:overview}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=0.7\linewidth]{esrt_arch.png}
+\caption{ESRT block diagram: head convolution, body block (\texttt{Un}) with three HPBs and the efficient transformer, and the upsampling tail.}
+\end{figure}
+
+\subsection{Wavelet high-frequency module}
+We add a switch \texttt{--freq dwt} to \texttt{Updownblock} (default \texttt{lowpass} is bit-identical to the original). With encoder output $X$ (odd sizes are reflect-padded, then cropped), we compute $(LL,LH,HL,HH)=\mathrm{DWT}(X)$. The low path applies the shared-weight low block five times to $LL$. The high path processes the stacked $(LH,HL,HH)$ and the result is fused with the \emph{exact inverse DWT}, replacing bilinear upsampling and the $1{\times}1$ fusion convolution; channel attention and the block skip are unchanged. The DWT/IDWT run in fp32 even under bf16 autocast. Three high-path designs are compared (\texttt{--conv}):
+\begin{description}
+  \item[c1] $1{\times}1$ convolution $3C{\to}C$, high block, $1{\times}1$ expansion $C{\to}3C$;
+  \item[c3] the same with a $3{\times}3$ reduction convolution;
+  \item[cband] the high block is applied to each band separately (bands stacked in the batch), with no $3C{\to}C$ bottleneck.
+\end{description}
+\textbf{Stabilising tweaks.} A first 10-epoch sweep showed that plain DWT variants reached 34.5--35.6\,dB against 36.36\,dB for the original, with higher training loss at every epoch, i.e.\ an optimisation gap. We did not isolate its cause; our working hypothesis is that the detail bands are signed and pass through a $3C{\to}C$ bottleneck, and that the orthonormal LL band has a different amplitude from the average-pooled input the low block saw in the original design. We therefore added (i) \texttt{--dwt\_skip}, a residual around the high path with a zero-initialised expansion so the block starts as exact detail pass-through, and (ii) \texttt{--ll\_norm}, which scales $LL$ by $0.5$ before and $2$ after the low path to match the average-pool amplitude of the original design. Both add no parameters. Configurations are named \texttt{dwt\_c1\_norm}, \texttt{dwt\_c3\_skipnorm}, \texttt{dwt\_cband\_skipnorm}. Parameter counts: low-pass 677,783; c1 690,071; c3 763,799; cband 671,639.
+
+\subsection{Frequency-aware loss}
+The training loss is $\mathcal L=\mathrm{L1}(\hat Y,Y)+\lambda\,\overline{\lvert \mathrm{FFT}_{\text{ortho}}(\hat Y)-\mathrm{FFT}_{\text{ortho}}(Y)\rvert}$, with the mean taken over real and imaginary parts of all coefficients of the orthonormal 2-D FFT of each RGB channel. The unitary normalisation keeps the term on the same scale as the pixel term and independent of patch size, so one $\lambda$ is meaningful across settings. The FFT is computed in fp32; $\lambda=0$ recovers plain L1 exactly. The loss adds no parameters and no inference cost.
+
+\subsection{Window attention}
+ESRT's feature split lets a token attend only within its horizontal strip. \texttt{WindowAttention} instead partitions the token grid into $M{\times}M$ spatial windows ($M=24$). Since ESRT has a single transformer block, half the heads use regular windows and half use windows shifted by $M/2$, connecting neighbouring windows within one layer. Padded tokens and tokens wrapped by the cyclic shift are masked exactly (standard Swin mask), so any image size works, and a per-head relative position bias is added (+17,672 parameters, about 2.6\%). With $M=24$ a $96{\times}96$ training patch gives 4 windows of 576 tokens, equal in number and size to ESRT's 4 strips, so the ablation isolates the grouping shape.
+
+\subsection{Implementation and evaluation tooling}
+Training (\texttt{train.py}) uses Adam, StepLR with $\gamma=0.5$, bf16 autocast, channels-last memory and optional \texttt{torch.compile}. An experiment runner (\texttt{experiments.py}) trains and tests configurations in time-stamped folders and writes CSV summaries; shell scripts reproduce each experiment group. A test suite of about 100 pytest tests covers the DWT round trip and orthonormality, shape and gradient checks for every variant, speed options, the frequency metrics, plotting and the experiment runner (six \texttt{test\_experiments.py} tests fail since a later edit disabled some configurations).
+
+Metrics (\texttt{metrics\_freq.py}) are computed on the quantised Y channel with a $\text{scale}$-pixel border shave unless stated: PSNR and SSIM; per-subband PSNR and relative error $\lVert SR_b-HR_b\rVert^2/\lVert HR_b\rVert^2$ for Haar, db2 and bior2.2 (guarding against results specific to the model's own Haar basis); the ratio of SR to HR power in eight radial Fourier rings, summarised by the high-frequency ratio (rings 4--7, ideal 1) and a log-spectral distance; HFEN (Laplacian-of-Gaussian error); GMSD; and LPIPS~\cite{zhang2018lpips} and DISTS~\cite{ding2022dists} on RGB.
+
+\section{Experiments}
+\paragraph{Data.} Training uses DIV2K at $\times2$ (patch 96, batch 16). Validation during training uses Set14 and Set5; testing uses Set5 (5 images), Set14 (14), BSDS300 test split (100) and Manga109 (the 109-page SR benchmark, rebuilt from the full dataset; one book is approximate). LR images are PIL-bicubic, not MATLAB, so absolute numbers may differ slightly from papers. Our bicubic baseline reproduces the literature (Set5 33.64\,dB vs.\ 33.66; Set14 30.31 vs.\ 30.24).
+
+\paragraph{Training.} Adam with learning rate $2\times10^{-4}$, halved every 200 epochs for the 1000-epoch runs (every 50 for the 200-epoch runs), seed 1, bf16. Checkpoints are never selected by validation score: we always test the final epoch. Three budgets are used and results must only be compared within a table: 1000 epochs (wavelet variants and later grids), 200 epochs with step 50 (FFT-loss and window ablation), and DWT+FFT, which was trained for 500 epochs then resumed for 500 with the optimiser state reset.
+
+\paragraph{Configurations.} Low-pass (original ESRT); DWT c1/c3/cband; $\lambda$ sweeps $\{0.01,0.05,0.1\}$ at 1000 epochs and $\{0.1,0.5,1,1.5\}$ at 200 epochs; window attention; and their combinations (DWT $\times$ FFT $\times$ window).
+
+\paragraph{Replicates.} To judge significance we compared identical-configuration reruns (differing only by GPU nondeterminism, kernel autotuning and data-loader order) and began extra seeds (2--4) for the low-pass and cband+window+FFT configurations; at the time of writing two seeds exist per configuration in the seed-averaged tables.
+
+\section{Results}
+\subsection{Wavelet split (1000 epochs)}
+Table~\ref{tab:dwt} shows that L1-only DWT variants differ from the low-pass baseline by at most $+0.04$\,dB on Set5 and $\le0.02$\,dB on BSDS300 and Manga109. Adding the FFT loss ($\lambda=1.5$) to DWT c3 is best in every column ($+0.077$, $+0.021$, $+0.060$\,dB). Note that no 1000-epoch low-pass + FFT 1.5 run exists in this table, so that gain cannot be attributed to DWT or FFT separately.
+
+\begin{table}[h]\centering\small
+\caption{$\times2$ PSNR (dB) / SSIM, 1000 epochs, Y channel. Bold = best per column.}\label{tab:dwt}
+\begin{tabular}{lrcccc}
+\toprule
+Variant & Params & Set5 & Set5 SSIM & BSDS300 & Manga109\\\midrule
+Low-pass (ESRT)            & 677,783 & 37.763 & 0.9588 & 32.078 & 37.292\\
+DWT c1, LL norm            & 690,071 & 37.773 & 0.9590 & 32.082 & 37.299\\
+DWT c3, skip+norm          & 763,799 & 37.802 & 0.9590 & 32.074 & 37.279\\
+DWT cband, skip+norm       & 671,639 & 37.765 & 0.9590 & 32.083 & 37.304\\
+DWT c3, skip+norm, +FFT 1.5& 763,799 & \textbf{37.840} & \textbf{0.9592} & \textbf{32.099} & \textbf{37.352}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{val_curves_1000ep.png}
+\caption{Validation curves of the 1000-epoch runs.}
+\end{figure}
+
+\subsection{FFT loss and window attention (200 epochs, step 50)}
+\begin{table}[h]\centering\small
+\caption{200-epoch ablation, low-pass backbone.}\label{tab:fft}
+\begin{tabular}{lcccc}
+\toprule
+Model & Set5 & Set5 SSIM & BSDS300 & Manga109\\\midrule
+L1 only                 & 37.515 & 0.9579 & 31.887 & 36.720\\
++ FFT, $\lambda=0.1$    & 37.533 & 0.9579 & 31.883 & 36.744\\
++ FFT, $\lambda=0.5$    & 37.553 & 0.9580 & 31.903 & 36.763\\
++ FFT, $\lambda=1$      & \textbf{37.571} & 0.9580 & \textbf{31.905} & \textbf{36.780}\\
++ FFT, $\lambda=1.5$    & 37.559 & 0.9581 & -- & --\\
++ window attention      & 37.499 & 0.9578 & 31.887 & 36.665\\
+\bottomrule
+\end{tabular}
+\end{table}
+The FFT loss gives $+0.02$ to $+0.06$\,dB on Set5 and Manga109 with BSDS300 flat. The learning-rate schedule matters more: a $\lambda=1.5$ run with step 200 reached 37.712\,dB on Set5 versus 37.559 with step 50. At 1000 epochs (step 200), window attention gave $+0.046$\,dB on Set5 and $+0.018$\,dB on BSDS300 for low-pass, a slightly different picture from 200 epochs.
+
+\subsection{Frequency-domain metrics}
+Table~\ref{tab:freq} reports Set5 results at 1000 epochs. Every model retains only about 60\% of the HR high-frequency power (ratio $\approx0.6$), i.e.\ about 40\% is lost regardless of the change. DWT c3 + FFT has the lowest HFEN and Haar/db2/bior2.2 HH error; window variants have the best high-frequency power ratio and LSD.
+
+\begin{table}[h]\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Set5 $\times2$ frequency and perceptual metrics (1000 epochs, seed 1). Bold = best per row.}\label{tab:freq}
+\begin{tabular}{lcccccc}
+\toprule
+Metric & Low-pass & DWT c3 & DWT cband & c3+FFT & cband+Win & cband+Win+FFT\\\midrule
+PSNR (dB)$\uparrow$ & 37.763 & 37.802 & 37.765 & \textbf{37.840} & 37.792 & 37.828\\
+Haar HH rel.\ err.$\downarrow$ & 0.5674 & 0.5684 & 0.5677 & \textbf{0.5624} & 0.5714 & 0.5626\\
+HF power ratio$\uparrow$ & 0.5921 & 0.5850 & 0.6085 & 0.5987 & \textbf{0.6355} & 0.6176\\
+LSD (dB)$\downarrow$ & 3.918 & 3.984 & 3.818 & 3.951 & \textbf{3.563} & 3.803\\
+HFEN$\downarrow$ & 0.0689 & 0.0688 & 0.0688 & \textbf{0.0681} & 0.0686 & 0.0683\\
+GMSD$\downarrow$ & 0.0081 & 0.0080 & 0.0084 & 0.0081 & 0.0080 & \textbf{0.0079}\\
+LPIPS$\downarrow$ & 0.0565 & 0.0570 & 0.0561 & 0.0563 & \textbf{0.0544} & 0.0551\\
+DISTS$\downarrow$ & 0.0821 & 0.0816 & 0.0817 & 0.0805 & 0.0819 & \textbf{0.0803}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.9\linewidth]{freq_dwt_fl1.5.png}
+\caption{Subband error, radial power ratio and perceptual metrics for the DWT + FFT model.}
+\end{figure}
+
+\subsection{Noise analysis and multi-seed means}
+Four independent pairs of identically configured runs differ on Set5 PSNR by 0.028--0.046\,dB, giving a provisional significance threshold of about \textbf{0.05\,dB}; the corresponding thresholds are $1.1\times10^{-4}$ for SSIM and $0.0012$ for LPIPS. Under this criterion, nearly all PSNR gaps in Tables~\ref{tab:dwt}--\ref{tab:fft} are not separable from noise. With two seeds per configuration, the seed-averaged table gives Set5 PSNR of 37.765 (low-pass), 37.778 (c3+Win), 37.788 (cband+Win), 37.824 (c3+Win+FFT) and 37.823 (cband+Win+FFT); BSDS300 is 32.084 for low-pass versus 32.125 for cband+Win+FFT, which is the only PSNR cell flagged as separated from noise. On Manga109 low-pass is best in the subband metrics, and window variants have a higher high-frequency power ratio (0.83 vs.\ 0.79) and lower LPIPS (0.023 vs.\ 0.025) but lower PSNR. The most consistent signal across sets is that every window model has a lower LPIPS than every non-window model (BSDS300: $-3$ to $-5\%$).
+
+\section{Discussion}
+\textbf{A naive DWT swap hurts.} An exact transform is not automatically a better inductive bias: plain DWT variants trained worse until we added the residual and LL normalisation (we did not run an ablation separating the two tweaks, so we cannot say which mattered, or confirm our hypotheses about the bottleneck and LL amplitude). After that the DWT variants match, but do not clearly beat, the original split. The cband variant, which avoids the bottleneck, is also the smallest model. \textbf{FFT loss is a free but small gain}: it costs nothing at inference and produced small, consistent but sub-noise improvements, with larger $\lambda$ working better at 200 epochs. \textbf{Window attention changes perceptual statistics more than PSNR}, improving LPIPS and high-frequency power at similar PSNR. \textbf{Training schedule dominates}: the step-size change moved Set5 PSNR by 0.15\,dB, more than any architectural change.
+
+\paragraph{Threats to validity.} Mostly single-seed (two seeds at best); the replicate-noise threshold is a floor from few pairs; Set5 and Set14 were validation sets, though checkpoints were not selected on them; some runs came from a second machine (its Set14 differs and is not comparable); bf16/\texttt{--fast} alters results by 0.02--0.1\,dB; the DWT+FFT model was resumed with a reset optimiser, and no 1000-epoch low-pass + FFT 1.5 control exists; LR images are PIL-bicubic; a few runs have logs whose headers do not match their histories.
+
+\section{Conclusion}
+We implemented a Haar-DWT frequency split, a Fourier-domain loss and shifted-window attention for ESRT, and evaluated them with pixel, wavelet, spectral and perceptual metrics at $\times2$. The best single-seed model (DWT $3{\times}3$ + FFT) improves on the original by $+0.08$\,dB on Set5, $+0.02$\,dB on BSDS300 and $+0.06$\,dB on Manga109, all well above the 34\,dB course target but within or near run-to-run noise. A plain DWT swap initially hurt and required a residual and amplitude normalisation. The clearest consistent effect is not PSNR but better LPIPS and high-frequency power from window attention. Our main message is methodological: at this scale, single-seed differences of a few hundredths of a dB should not be trusted.
+
+\section{Future Work}
+\begin{itemize}
+  \item More seeds (at least four per configuration) to replace the provisional noise floor with proper confidence intervals.
+  \item A 1000-epoch low-pass + FFT-loss control, and an uninterrupted DWT + FFT run, to separate the DWT and FFT contributions.
+  \item $\times3$ and $\times4$ scales, where high-frequency loss is larger and a frequency-aware design should matter more.
+  \item Learned or multi-level wavelets (e.g.\ db2), per-subband loss weights, and a spectral weighting like focal frequency loss.
+  \item Adversarial or perceptual losses, since L1-trained outputs still miss about 40\% of the high-frequency power.
+  \item Deeper models (more than one transformer block) with window attention, and measuring the $\texttt{torch.compile}$ speed gains, which were not benchmarked on the model.
+\end{itemize}
+
+\bibliographystyle{ieeetr}
+\bibliography{../presentation/refs}
+\appendix
+\section{Qualitative Results}\label{app:qual}
+All images are Set5 $\times2$ outputs of the final (epoch-1000) checkpoints. For each image, the first figure compares the original HR image with bicubic upsampling of the LR input and the original ESRT (low-pass split, L1 loss) output. The second figure shows a $48{\times}48$ pixel crop, enlarged $3\times$ (nearest neighbour), of the most detailed region of the HR image (largest gradient energy) for the original HR, bicubic, the original ESRT and every DWT / FFT-loss / window-attention variant and combination we trained at 1000 epochs. Variant names: \emph{c1}, \emph{c3}, \emph{cband} are the DWT high-path designs (with the tweaks of Section~4); \emph{FFT$\lambda$} is the added FFT loss with weight $\lambda$; \emph{Win} is window attention. Per-image PSNR labels use our own Y-channel computation (2-pixel border) and are not the numbers in the result tables; the mean over Set5 differs from the tables by about $0.08$\,dB, though the ranking of the models agrees. Differences between variants are visually very small, consistent with the sub-$0.1$\,dB gaps reported above. Six of the outputs (ESRT+Win, ESRT+FFT0.1, ESRT+FFT0.1+Win, DWT c1+FFT0.1, DWT c3+FFT0.1, DWT cband+Win+FFT0.1) were regenerated for this appendix from the saved \texttt{final\_results} checkpoints with \texttt{test.py}; their Set5 PSNRs matched the stored results to within 0.002\,dB. Combinations not trained at 1000 epochs (for example low-pass + FFT $\lambda{=}1.5$) are not shown.
+
+\subsection{Baby}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/full_baby.png}
+\caption{Baby: original HR, bicubic, and original ESRT (PSNR is for this image).}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/crop_baby.png}
+\caption{Baby: detail crop for the original, bicubic, ESRT and all DWT / FFT / window combinations.}
+\end{figure}
+
+\subsection{Bird}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/full_bird.png}
+\caption{Bird: original HR, bicubic, and original ESRT (PSNR is for this image).}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/crop_bird.png}
+\caption{Bird: detail crop for the original, bicubic, ESRT and all DWT / FFT / window combinations.}
+\end{figure}
+
+\subsection{Butterfly}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/full_butterfly.png}
+\caption{Butterfly: original HR, bicubic, and original ESRT (PSNR is for this image).}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/crop_butterfly.png}
+\caption{Butterfly: detail crop for the original, bicubic, ESRT and all DWT / FFT / window combinations.}
+\end{figure}
+
+\subsection{Head}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/full_head.png}
+\caption{Head: original HR, bicubic, and original ESRT (PSNR is for this image).}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/crop_head.png}
+\caption{Head: detail crop for the original, bicubic, ESRT and all DWT / FFT / window combinations.}
+\end{figure}
+
+\subsection{Woman}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/full_woman.png}
+\caption{Woman: original HR, bicubic, and original ESRT (PSNR is for this image).}
+\end{figure}
+\begin{figure}[h]\centering
+\includegraphics[width=\linewidth]{figs/crop_woman.png}
+\caption{Woman: detail crop for the original, bicubic, ESRT and all DWT / FFT / window combinations.}
+\end{figure}
+
+\end{document}

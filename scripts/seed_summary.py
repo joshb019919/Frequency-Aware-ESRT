@@ -10,7 +10,11 @@ import csv, glob, json, os, re, statistics as st, sys
 
 RUN = sys.argv[1] if len(sys.argv) > 1 else "experiment/run_seeds_e1000_gpu0"
 SETS = ("set5", "set14", "bsds300", "manga109")
-SEED1 = {"lowpass": "final_results/lowpass", "cband_win_fft1.5": "final_results/dwt_cband_gr1_skipnorm_fl1.5_win_e1000"}
+SEED1 = {"lowpass": "final_results/lowpass",
+         "c3_win": "final_results/dwt_c3_gr1_skipnorm_win_e1000",
+         "cband_win": "final_results/dwt_cband_gr1_skipnorm_win_e1000",
+         "c3_win_fft1.5": "final_results/dwt_c3_gr1_skipnorm_fl1.5_win_e1000",
+         "cband_win_fft1.5": "final_results/dwt_cband_gr1_skipnorm_fl1.5_win_e1000"}
 
 
 def run_metrics(d):
