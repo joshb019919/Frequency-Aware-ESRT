@@ -1,0 +1,45 @@
+% One-slide deck: Set5 (x2) metrics for every experiment. Copy the frame into the main deck;
+% it needs \usepackage{booktabs,graphicx} and the Madrid (or any) beamer theme.
+% Full 40-metric table with full precision: metrics_set5_all_runs.csv
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\begin{document}
+
+\begin{frame}[t]{Set5 $\times 2$: 1000-Epoch Runs, Frequency and Perceptual Metrics}
+  \centering
+  \setlength{\tabcolsep}{2.5pt}
+  \renewcommand{\arraystretch}{1.1}
+  \vspace{-0.2em}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}l*{9}{c}@{}}
+    \toprule
+\textbf{Metric} & \rotatebox{60}{Low-pass} & \rotatebox{60}{DWT c1} & \rotatebox{60}{DWT c3} & \rotatebox{60}{DWT cband} & \rotatebox{60}{DWT c3 + FFT} & \rotatebox{60}{DWT c3 + Win} & \rotatebox{60}{DWT cband + Win} & \rotatebox{60}{DWT c3 + Win + FFT} & \rotatebox{60}{DWT cband + Win + FFT} \\
+\midrule
+PSNR (dB)$\uparrow$ & 37.763 & 37.773 & 37.802 & 37.765 & \textbf{37.840} & 37.787 & 37.792 & 37.830 & 37.828 \\
+SSIM$\uparrow$ & 0.9588 & 0.9590 & 0.9590 & 0.9590 & \textbf{0.9592} & 0.9589 & 0.9590 & \textbf{0.9592} & 0.9591 \\
+Haar HH rel.\ err.$\downarrow$ & 0.5674 & 0.5692 & 0.5684 & 0.5677 & \textbf{0.5624} & 0.5704 & 0.5714 & 0.5659 & 0.5626 \\
+db2 HH rel.\ err.$\downarrow$ & 0.6110 & 0.6105 & 0.6085 & 0.6062 & \textbf{0.6032} & 0.6111 & 0.6128 & 0.6101 & 0.6039 \\
+bior2.2 HH rel.\ err.$\downarrow$ & 0.7775 & 0.7786 & 0.7764 & 0.7715 & \textbf{0.7669} & 0.7788 & 0.7834 & 0.7760 & 0.7679 \\
+HF power ratio$\uparrow$ & 0.5921 & 0.6017 & 0.5850 & 0.6085 & 0.5987 & 0.6040 & \textbf{0.6355} & 0.6175 & 0.6176 \\
+LSD (dB)$\downarrow$ & 3.918 & 3.845 & 3.984 & 3.818 & 3.951 & 3.774 & \textbf{3.563} & 3.739 & 3.803 \\
+HFEN$\downarrow$ & 0.0689 & 0.0686 & 0.0688 & 0.0688 & \textbf{0.0681} & 0.0686 & 0.0686 & 0.0682 & 0.0683 \\
+GMSD$\downarrow$ & 0.0081 & 0.0082 & 0.0080 & 0.0084 & 0.0081 & 0.0081 & 0.0080 & \textbf{0.0079} & \textbf{0.0079} \\
+LPIPS$\downarrow$ & 0.0565 & 0.0564 & 0.0570 & 0.0561 & 0.0563 & 0.0555 & \textbf{0.0544} & 0.0551 & 0.0551 \\
+DISTS$\downarrow$ & 0.0821 & 0.0817 & 0.0816 & 0.0817 & 0.0805 & 0.0815 & 0.0819 & 0.0807 & \textbf{0.0803} \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.3em}
+
+  {\scriptsize All runs trained 1000 epochs (LR step 200). DWT c1/c3/cband = 1$\times$1, 3$\times$3 or per-band conv on the DWT high path
+  (with skip and LL-norm for c3, cband; LL-norm for c1); ``+FFT'' = L1 + 1.5 FFT-L1 loss; Win = 24$\times$24 shifted-window attention. DWT c3 + FFT was trained 500 epochs, then resumed to 1000 (optimizer state reset).
+  Bold = best per row (higher for $\uparrow$, lower for $\downarrow$). Mean over the 5 Set5 images, Y channel. All 40 metrics: \texttt{final\_results/metrics\_set5\_all\_runs.csv}.}
+\end{frame}
+
+\end{document}

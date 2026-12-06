@@ -1,0 +1,2 @@
+name,patch_size,epochs,rc_train,rc_test,params,train_s,set5_psnr,set5_ssim,test_ms_per_img,checkpoint
+lowpass_fl1.5,96,200,0,0,677783,5472.2,37.559335577716,0.9581303001325286,232.54630432128906,experiment/run_fft_e200_s50_gpu0/exp_lowpass_fl1.5/epoch_200.pth

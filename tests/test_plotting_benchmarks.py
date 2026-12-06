@@ -170,6 +170,21 @@ def test_valid_single_loader_still_works(tmp_path, capsys, cpu_valid):
     assert list(res) == ["val"] and "===> Valid. psnr:" in capsys.readouterr().out
 
 
+def test_valid_without_summary_skips_mean_line_but_prints_each_set(tmp_path, capsys, cpu_valid):
+    """The --big_val_sets pass must not emit a second '===> Valid.' line (experiments.py parses that one)."""
+    import train
+    loaders = {"bsds300": DataLoader(benchmarks.PairedVal(*_val_dir(tmp_path, "bsds300"), 2), batch_size=1)}
+    res = train.valid(2, _Up(), loaders, argparse.Namespace(cuda=False, scale=2, isY=True), torch.device("cpu"), 200, summary=False)
+    out = capsys.readouterr().out
+    assert list(res) == ["bsds300"] and "===> Valid[bsds300] psnr:" in out and "===> Valid. psnr" not in out
+
+
+def test_big_val_flags_default_to_200_and_bsds_manga():
+    import train
+    a = train.parser.parse_args([])
+    assert a.big_val_every == 200 and a.big_val_sets == "bsds300,manga109"
+
+
 def test_train_epoch_returns_finite_loss_and_all_grads(capsys):
     """One backward pass: train() returns the mean L1 and every parameter gets a finite grad."""
     import train

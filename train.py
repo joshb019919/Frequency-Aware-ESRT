@@ -62,6 +62,11 @@ esrt.add_model_args(parser)  # --freq / --conv / --global_res
 parser.add_argument("--amp", action="store_true", default=True, help="deprecated no-op: bf16 AMP is on by default (CUDA)")
 parser.add_argument("--no_amp", action="store_true", default=False, help="disable bf16 AMP and channels_last (plain fp32 training)")
 parser.add_argument("--val_every", type=int, default=5, help="validate every N epochs (and once after the last epoch)")
+parser.add_argument("--big_val_sets", type=str, default="bsds300,manga109",
+                    help="larger, slower sets validated only every --big_val_every epochs (and after the last epoch); "
+                         "empty string disables")
+parser.add_argument("--big_val_every", type=int, default=200,
+                    help="validate --big_val_sets every N epochs of training (0 disables); default 200")
 parser.add_argument("--ref_history", type=str, default=None,
                     help="history.json of a finished run (e.g. lowpass); its final level is drawn as a dashed black line in the curves")
 parser.add_argument("--save_dir", type=str, default=None, help="checkpoint folder (default experiment/checkpoint_ESRT_x<scale>[variant]/)")
@@ -222,11 +227,13 @@ def evaluate(scale, model, loader, args, device, freq_eval=None, freq_rows=None)
     return avg_psnr / len(loader), avg_ssim / len(loader)
 
 
-def valid(scale, model, loaders, args, device, epochs_trained=0, freq_eval=None, extras=None):
+def valid(scale, model, loaders, args, device, epochs_trained=0, freq_eval=None, extras=None, summary=True):
     """Validate on one DataLoader or a {name: DataLoader} dict; print and return the scores.
 
     With several sets, prints one '===> Valid[name] ...' line per set, then the
     '===> Valid. psnr/ssim' line (the one experiments.py parses) holding the mean over the sets.
+    With summary=False the mean line is skipped (used for the --big_val_sets pass, so the parsed
+    '===> Valid.' line keeps meaning "mean over --val_sets") and the per-set lines are always printed.
     Returns {name: (psnr, ssim)}. With `freq_eval`, also prints a '===> Freq[name]' line per set and,
     if `extras` is a dict, fills it with {name: mean frequency metrics}.
     """
@@ -242,9 +249,11 @@ def valid(scale, model, loaders, args, device, epochs_trained=0, freq_eval=None,
                 name, metrics_freq.summary_line(mean, freq_eval.wavelets), epochs_trained))
             if extras is not None:
                 extras[name] = mean
-        if len(loaders) > 1:
+        if len(loaders) > 1 or not summary:
             print("===> Valid[{}] psnr: {:.4f}, ssim: {:.4f} (weights after {} epochs)".format(
                 name, results[name][0], results[name][1], epochs_trained))
+    if not summary:
+        return results
     psnr = sum(r[0] for r in results.values()) / len(results)
     ssim = sum(r[1] for r in results.values()) / len(results)
     print("===> Valid. psnr: {:.4f}, ssim: {:.4f} (weights after {} epochs)".format(psnr, ssim, epochs_trained))
@@ -301,6 +310,15 @@ def main():
             val_loaders[name] = DataLoader(dataset=benchmarks.PairedVal(hr_dir, lr_dir, args.scale),
                                            num_workers=args.threads, batch_size=args.testBatchSize,
                                            shuffle=False, pin_memory=True, persistent_workers=args.threads > 0)
+        big_loaders = {}
+        if args.big_val_every > 0:
+            for name in benchmarks.parse_sets(args.big_val_sets) if args.big_val_sets.strip() else []:
+                if name in val_loaders:
+                    continue  # already validated every --val_every epochs
+                hr_dir, lr_dir = benchmarks.resolve(name, args.scale, args.bench_root)
+                big_loaders[name] = DataLoader(dataset=benchmarks.PairedVal(hr_dir, lr_dir, args.scale),
+                                               num_workers=args.threads, batch_size=args.testBatchSize,
+                                               shuffle=False, pin_memory=True, persistent_workers=args.threads > 0)
     except (ValueError, FileNotFoundError) as e:
         parser.error(str(e))
     training_data_loader = DataLoader(dataset=trainset, num_workers=args.threads, batch_size=args.batch_size, shuffle=True, pin_memory=True, drop_last=True,
@@ -398,6 +416,15 @@ def main():
                 plotter.add_val(epoch - 1, res)
                 plotter.add_freq(epoch - 1, extras)
                 plotter.save()
+        # Slow sets (default bsds300 + manga109): every --big_val_every epochs of training, keyed on the
+        # absolute number of epochs trained so a resumed run lines up with the original schedule.
+        if big_loaders and (epoch - 1) > 0 and (epoch - 1) % args.big_val_every == 0:
+            extras_big = {}
+            res_big = valid(args.scale, model, big_loaders, args, device, epoch - 1, freq_eval, extras_big, summary=False)
+            if plotter:
+                plotter.add_val(epoch - 1, res_big)
+                plotter.add_freq(epoch - 1, extras_big)
+                plotter.save()
         loss = train(epoch, train_model, optimizer, criterion, training_data_loader, args, device)
         if plotter:
             plotter.add_loss(epoch, loss)
@@ -418,6 +445,14 @@ def main():
         plotter.add_val(args.nEpochs, res)
         plotter.add_freq(args.nEpochs, extras)
         plotter.save()
+    if big_loaders:  # final weights on the slow sets too
+        extras_big = {}
+        res_big = valid(args.scale, model, big_loaders, args, device, args.nEpochs, freq_eval, extras_big, summary=False)
+        if plotter:
+            plotter.add_val(args.nEpochs, res_big)
+            plotter.add_freq(args.nEpochs, extras_big)
+            plotter.save()
+    if plotter:
         print("===> Training curves saved to {}/curves.png".format(save_dir))
     code_end = datetime.datetime.now()
     print('Code cost times: %s' % str(code_end-code_start))
