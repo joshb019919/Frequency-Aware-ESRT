@@ -1,0 +1,14 @@
+{
+  "config": "dwt_c3_gr1_skipnorm_fl1.5",
+  "seed": 1,
+  "script": "./scripts/run_seeds.sh",
+  "train_args": "--freq_lambdas 1.5",
+  "model_flags": "--freq dwt --conv 3 --global_res 1 --dwt_skip 1 --ll_norm 1",
+  "epochs": 1000,
+  "gpu": "0",
+  "host": "babbage",
+  "run_folder": "experiment/run_seeds_s1/exp_dwt_c3_gr1_skipnorm_fl1.5",
+  "test_mode": "--fast",
+  "git_commit": "3c0ccfeeb44ede811e6fc2eb5a92830332e2f288",
+  "packaged": "2026-12-06T06:46:07"
+}
