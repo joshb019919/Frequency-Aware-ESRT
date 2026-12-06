@@ -1,0 +1,15 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Identical-configuration replicate pairs (seed 1). R3/R4 compare a 200-epoch run with the epoch-200 checkpoint of a 1000-epoch run. The window pairs are the $\ast$ rows of Table~\ref{tab:main}.}\label{tab:noise}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Id & Configuration & Set5 A & Set5 B & Gap (dB)\\\midrule
+R1 & low-pass, 1000 ep & 37.792 & 37.763 & 0.029\\
+R2 & DWT cband + win, 1000 ep & 37.820 & 37.792 & 0.028\\
+R3 & DWT c3, 200 ep & 37.657 & 37.611 & 0.046\\
+R4 & DWT cband, 200 ep & 37.657 & 37.629 & 0.029\\
+-- & window, 1000 ep & 37.809 & 37.798 & 0.011\\
+-- & DWT c3, 1000 ep & 37.802 & 37.802 & 0.000\\
+\bottomrule
+\end{tabular}}
+\end{table}

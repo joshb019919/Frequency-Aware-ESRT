@@ -1,0 +1,43 @@
+\begin{table*}[t]\centering
+\caption{$\times2$ PSNR (dB) / SSIM, Y channel, after 1000 epochs (seed 1, final checkpoint). ``\na'': not tested. $\dagger$\,Interrupted at epoch 500 and resumed for 500 more with the optimiser state reset; the uninterrupted 1000-epoch run of the same configuration is the next row. Seeds: the seeds trained for each unique configuration; ``(rerun)'' repeats seed 1 with identical settings. $\ast$\,Independent re-run of the configuration above (same seed and flags). $\ddagger$\,Tested on the second machine, whose copy of Set14 differs (low-pass ESRT scores 32.178\,dB on it); compare these Set14 values only with each other. Window + FFT 1.5 was tested on Manga109 after the other runs (underline: second best). Bold: best learned model per column; our best model overall is window attention + FFT $\lambda{=}1.5$.}\label{tab:main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrccccc}
+\toprule
+ID & Model & Params & Set5 & Set14 & BSDS300 & Manga109 & Seeds\\
+\midrule
+B1 & Bilinear & -- & 32.215 / 0.9105 & 29.237 / 0.8397 & 28.671 / 0.8095 & \na & -- \\
+B2 & Bicubic & -- & 33.639 / 0.9292 & 30.312 / 0.8690 & 29.547 / 0.8426 & \na & -- \\
+\midrule
+V0 & ESRT low-pass (baseline) & 678K & 37.763 / 0.9588 & 33.487 / 0.9159 & 32.078 / 0.8977 & 37.292 / 0.9714 & 1, 2 \\
+\midrule
+V1 & + FFT $\lambda{=}0.01$ & 678K & 37.763 / 0.9588 & 33.441 / 0.9159 & 32.077 / 0.8977 & \na & 1 \\
+ & + FFT $\lambda{=}0.05$ & 678K & 37.776 / 0.9588 & 33.459 / 0.9158 & 32.075 / 0.8977 & \na & 1 \\
+ & + FFT $\lambda{=}0.1$ & 678K & 37.791 / 0.9588 & 33.485 / 0.9160 & 32.081 / 0.8978 & \na & 1 \\
+ & + FFT $\lambda{=}1.5$ & 678K & 37.828 / 0.9591 & \textbf{33.518} / \textbf{0.9166} & 32.104 / 0.8981 & \na & 1 \\
+\midrule
+V2 & DWT c1 (norm) & 690K & 37.773 / 0.9590 & 33.446 / 0.9153 & 32.082 / 0.8979 & 37.299 / 0.9715 & 1 \\
+ & DWT c3 (skip+norm) & 764K & 37.802 / 0.9590 & 33.452 / 0.9158 & 32.074 / 0.8977 & 37.279 / 0.9714 & 1 \\
+ & DWT c3 (skip+norm)$^\ast$ & 764K & 37.802 / 0.9591 & 33.477 / 0.9160 & 32.095 / 0.8980 & \na & 1 (rerun) \\
+ & DWT band (skip+norm) & 672K & 37.765 / 0.9590 & 33.464 / 0.9158 & 32.083 / 0.8978 & 37.304 / 0.9715 & 1 \\
+\midrule
+V3 & DWT c1 + FFT 0.1 & 690K & 37.748 / 0.9588 & 33.456 / 0.9154 & 32.083 / 0.8979 & \na & 1 \\
+ & DWT c3 + FFT 0.1 & 764K & 37.798 / 0.9591 & 33.465 / 0.9158 & 32.092 / 0.8979 & \na & 1 \\
+ & DWT band + FFT 0.1 & 672K & 37.760 / 0.9589 & 33.450 / 0.9158 & 32.087 / 0.8979 & \na & 1 \\
+ & DWT c3 + FFT 1.5 (500 ep) & 764K & 37.775 / 0.9590 & \na & \na & \na & 1 (500 ep) \\
+ & DWT c3 + FFT 1.5$^\dagger$ (interrupted) & 764K & 37.840 / 0.9592 & \na & 32.099 / 0.8981 & \textbf{37.352} / \textbf{0.9716} & 1 (interrupted) \\
+ & DWT c3 + FFT 1.5 (uninterrupted, 1000 ep) & 764K & 37.836 / 0.9591 & 33.477 / 0.9158 & 32.091 / 0.8980 & \na & 1 (uninterrupted) \\
+\midrule
+Win & Window & 695K & 37.809 / 0.9590 & 33.465 / 0.9162 & 32.096 / 0.8982 & \na & 1 \\
+ & Window$^\ast$ & 695K & 37.798 / 0.9590 & 33.420 / 0.9158 & 32.102 / 0.8983 & \na & 1 (rerun) \\
+ & Window + FFT 0.1 & 695K & 37.814 / 0.9590 & 33.460 / 0.9161 & 32.099 / 0.8982 & \na & 1 \\
+ & \textbf{Window + FFT 1.5 (ours, best)} & 695K & \textbf{37.864} / \textbf{0.9592} & 33.476 / 0.9162 & \textbf{32.126} / \textbf{0.8986} & \underline{37.344} / 0.9715 & 1 \\
+ & DWT c3 + win & 781K & 37.787 / 0.9589 & 32.170 / 0.9042$^\ddagger$ & 32.093 / 0.8980 & 37.171 / 0.9710 & 1, 2 \\
+ & DWT band + win & 689K & 37.820 / 0.9591 & 33.444 / 0.9160 & 32.100 / 0.8983 & \na & 1, 2 \\
+ & DWT band + win$^\ast$ & 689K & 37.792 / 0.9590 & 32.156 / 0.9042$^\ddagger$ & 32.105 / 0.8984 & 37.192 / 0.9712 & 1 (rerun) \\
+\midrule
+V4 & DWT band + win + FFT 0.1 & 689K & 37.778 / 0.9590 & 33.465 / 0.9161 & 32.102 / 0.8983 & \na & 1 \\
+ & DWT c3 + win + FFT 1.5 & 781K & 37.830 / 0.9592 & 32.129 / 0.9042$^\ddagger$ & 32.111 / 0.8984 & 37.263 / 0.9714 & 1, 2 \\
+ & DWT band + win + FFT 1.5 & 689K & 37.828 / 0.9591 & 32.178 / 0.9048$^\ddagger$ & 32.120 / 0.8984 & 37.283 / 0.9714 & 1, 2 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

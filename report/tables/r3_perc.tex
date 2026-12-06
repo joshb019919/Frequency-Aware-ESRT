@@ -1,0 +1,41 @@
+\begin{table*}[t]\centering
+\caption{Frequency and perceptual metrics after 1000 epochs (seed 1). Lower is better except the high-frequency (HF) power ratio (ideal 1). \textbf{Bold}: best, \underline{underlined}: second best per column. $\ast$\,Independent re-run; $\dagger$\,interrupted at epoch 500 and resumed (the uninterrupted run is two rows below). ``\na'': BSDS300 frequency metrics not computed.}\label{tab:perc}
+\small
+\begin{tabular}{lccccc|cc}
+\toprule
+ & \multicolumn{5}{c|}{Set5} & \multicolumn{2}{c}{BSDS300}\\
+Model & LPIPS & DISTS & HFEN & HF ratio & LSD & LPIPS & DISTS\\
+\midrule
+ESRT low-pass (baseline) & 0.0565 & 0.0821 & 0.0689 & 0.592 & 3.918 & 0.1463 & 0.1027 \\
+\midrule
++ FFT $\lambda{=}0.01$ & 0.0563 & 0.0821 & 0.0689 & 0.591 & 3.934 & 0.1461 & 0.1031 \\
++ FFT $\lambda{=}0.05$ & 0.0565 & 0.0813 & 0.0689 & 0.595 & 3.973 & 0.1460 & 0.1030 \\
++ FFT $\lambda{=}0.1$ & 0.0565 & 0.0813 & 0.0688 & 0.593 & 3.961 & 0.1467 & \underline{0.1021} \\
++ FFT $\lambda{=}1.5$ & 0.0562 & \underline{0.0800} & 0.0685 & 0.596 & 4.084 & 0.1479 & \textbf{0.1017} \\
+\midrule
+DWT c1 (norm) & 0.0564 & 0.0817 & 0.0686 & 0.602 & 3.845 & 0.1441 & 0.1025 \\
+DWT c3 (skip+norm) & 0.0570 & 0.0816 & 0.0688 & 0.585 & 3.984 & 0.1462 & 0.1024 \\
+DWT c3 (skip+norm)$^\ast$ & 0.0565 & 0.0816 & 0.0687 & 0.600 & 3.940 & \na & \na \\
+DWT band (skip+norm) & 0.0561 & 0.0817 & 0.0688 & 0.608 & 3.818 & 0.1472 & 0.1032 \\
+\midrule
+DWT c1 + FFT 0.1 & 0.0562 & 0.0811 & 0.0690 & 0.602 & 3.861 & 0.1441 & 0.1022 \\
+DWT c3 + FFT 0.1 & 0.0566 & 0.0811 & 0.0684 & 0.604 & 3.845 & 0.1460 & 0.1024 \\
+DWT band + FFT 0.1 & 0.0574 & 0.0818 & 0.0689 & 0.604 & 3.879 & 0.1480 & 0.1029 \\
+DWT c3 + FFT 1.5 (500 ep) & 0.0555 & 0.0811 & 0.0685 & 0.617 & 3.760 & \na & \na \\
+DWT c3 + FFT 1.5$^\dagger$ (interrupted) & 0.0563 & 0.0805 & \textbf{0.0681} & 0.599 & 3.951 & \na & \na \\
+DWT c3 + FFT 1.5 (uninterrupted, 1000 ep) & 0.0567 & 0.0805 & 0.0684 & 0.601 & 3.984 & \na & \na \\
+\midrule
+Window & 0.0547 & 0.0808 & 0.0685 & 0.609 & 3.753 & 0.1413 & 0.1039 \\
+Window$^\ast$ & \textbf{0.0538} & 0.0816 & 0.0683 & \underline{0.631} & \textbf{3.550} & \underline{0.1398} & 0.1043 \\
+Window + FFT 0.1 & 0.0555 & 0.0804 & 0.0685 & 0.605 & 3.844 & 0.1424 & 0.1038 \\
+\textbf{Window + FFT 1.5 (ours)} & 0.0547 & \textbf{0.0794} & \textbf{0.0681} & 0.609 & 3.883 & 0.1427 & 0.1029 \\
+DWT c3 + win & 0.0555 & 0.0815 & 0.0686 & 0.604 & 3.774 & \na & \na \\
+DWT band + win & 0.0546 & 0.0814 & 0.0685 & 0.623 & 3.666 & \textbf{0.1389} & 0.1044 \\
+DWT band + win$^\ast$ & \underline{0.0544} & 0.0819 & 0.0686 & \textbf{0.636} & \underline{3.563} & \na & \na \\
+\midrule
+DWT band + win + FFT 0.1 & 0.0551 & 0.0814 & 0.0688 & 0.613 & 3.790 & \underline{0.1398} & 0.1042 \\
+DWT c3 + win + FFT 1.5 & 0.0551 & 0.0807 & \underline{0.0682} & 0.618 & 3.739 & \na & \na \\
+DWT band + win + FFT 1.5 & 0.0551 & 0.0803 & 0.0683 & 0.618 & 3.803 & \na & \na \\
+\bottomrule
+\end{tabular}
+\end{table*}

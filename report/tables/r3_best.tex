@@ -1,0 +1,18 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Best raw value of each metric over all 1000-epoch runs ($\times2$), the variant that achieved it, and the original low-pass model (seed 1). Noise is not considered here (Section~\ref{sec:noise}). Seed 1 unless stated; the Set5 LPIPS best is a seed-1 run (0.0538) and a seed-2 run (0.0537). $\ast$\,Independent re-run; $\dagger$\,interrupted at epoch 500 and resumed; the uninterrupted run (Set5 37.836, BSDS300 32.091; Table~\ref{tab:main}) is lower.}\label{tab:best}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcc}
+\toprule
+Metric & Best variant & Best & Low-pass\\\midrule
+Set5 PSNR & window + FFT 1.5 & 37.864 & 37.763\\
+Set5 SSIM & three FFT 1.5 models (tie) & 0.9592 & 0.9588\\
+Set5 LPIPS$\downarrow$ & window$^\ast$; DWT cband + win (seed 2) & 0.0538 / 0.0537 & 0.0565\\
+Set5 DISTS$\downarrow$ & window + FFT 1.5 & 0.0794 & 0.0821\\
+Set5 HF ratio & DWT cband + win$^\ast$ & 0.636 & 0.592\\
+BSDS300 PSNR & window + FFT 1.5 & 32.126 & 32.078\\
+BSDS300 SSIM & window + FFT 1.5 & 0.8986 & 0.8977\\
+Manga109 PSNR & DWT c3 + FFT 1.5$^\dagger$ & 37.352 & 37.292\\
+Manga109 SSIM & DWT c3 + FFT 1.5$^\dagger$ & 0.9716 & 0.9714\\
+\bottomrule
+\end{tabular}}
+\end{table}

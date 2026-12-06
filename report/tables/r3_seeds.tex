@@ -1,0 +1,14 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Configurations with two seeds: PSNR (dB) for seed 1 / seed 2, with the two-seed mean in brackets. All use window attention except low-pass. Bold: best mean per column.}\label{tab:seeds}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Model & Set5 & BSDS300 & Manga109\\\midrule
+Low-pass & 37.763 / 37.767 [37.765] & 32.078 / 32.090 [32.084] & 37.292 / 37.296 [\textbf{37.294}]\\
+DWT c3 + win & 37.787 / 37.768 [37.778] & 32.093 / 32.096 [32.094] & 37.171 / 37.141 [37.156]\\
+DWT cband + win & 37.792 / 37.785 [37.788] & 32.105 / 32.116 [32.111] & 37.192 / 37.171 [37.182]\\
+DWT c3 + win + FFT 1.5 & 37.830 / 37.817 [\textbf{37.824}] & 32.111 / 32.111 [32.111] & 37.263 / 37.246 [37.255]\\
+DWT cband + win + FFT 1.5 & 37.828 / 37.817 [37.823] & 32.120 / 32.129 [\textbf{32.125}] & 37.283 / 37.278 [37.281]\\
+\bottomrule
+\end{tabular}}
+\end{table}

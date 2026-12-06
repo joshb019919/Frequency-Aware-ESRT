@@ -1,0 +1,16 @@
+\begin{table}[t]\centering
+\caption{200-epoch ablation (LR step 50), low-pass backbone. PSNR (dB) / SSIM; LPIPS on Set5. $\ddagger$\,second-machine Set14 (see Table~\ref{tab:main}). $\S$\,LR step 200 instead of 50.}\label{tab:fft}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Model & Set5 & Set14 & BSDS300 & Manga109 & LPIPS\\\midrule
+L1 only & 37.515 / 0.9579 & \na & 31.887 / \na & 36.720 / \na & \na\\
++ FFT $\lambda{=}0.1$ & 37.533 / 0.9579 & 31.985 / 0.9021$^\ddagger$ & 31.883 / 0.8954 & 36.744 / 0.9696 & 0.0598 \\
++ FFT $\lambda{=}0.5$ & 37.553 / 0.9580 & 31.986 / 0.9025$^\ddagger$ & 31.903 / 0.8957 & 36.763 / 0.9697 & 0.0591 \\
++ FFT $\lambda{=}1$ & 37.571 / 0.9580 & 31.981 / 0.9022$^\ddagger$ & 31.905 / 0.8957 & 36.780 / 0.9695 & 0.0593 \\
++ FFT $\lambda{=}1.5$ & 37.559 / 0.9581 & \na & \na & \na & 0.0599 \\
++ window attention & 37.499 / 0.9578 & 31.988 / 0.9023$^\ddagger$ & 31.887 / 0.8957 & 36.665 / 0.9693 & 0.0580 \\
++ FFT $\lambda{=}1.5$, LR step 200$^\S$ & 37.712 / 0.9585 & 32.072 / 0.9034$^\ddagger$ & 31.995 / 0.8968 & 37.059 / 0.9707 & 0.0595 \\
+\bottomrule
+\end{tabular}}
+\end{table}

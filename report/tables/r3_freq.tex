@@ -1,0 +1,17 @@
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Set5 $\times2$ frequency and perceptual metrics for six models (1000 epochs, seed 1). Bold = best per row. The window models are the second-machine runs.}\label{tab:freq}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Metric & Low-pass & DWT c3 & DWT cband & c3+FFT & cband+Win & cband+Win+FFT\\\midrule
+PSNR (dB)$\uparrow$ & 37.763 & 37.802 & 37.765 & \textbf{37.840} & 37.792 & 37.828\\
+Haar HH rel.\ err.$\downarrow$ & 0.5674 & 0.5684 & 0.5677 & \textbf{0.5624} & 0.5714 & 0.5626\\
+HF power ratio$\uparrow$ & 0.5921 & 0.5850 & 0.6085 & 0.5987 & \textbf{0.6355} & 0.6176\\
+LSD (dB)$\downarrow$ & 3.918 & 3.984 & 3.818 & 3.951 & \textbf{3.563} & 3.803\\
+HFEN$\downarrow$ & 0.0689 & 0.0688 & 0.0688 & \textbf{0.0681} & 0.0686 & 0.0683\\
+GMSD$\downarrow$ & 0.0081 & 0.0080 & 0.0084 & 0.0081 & 0.0080 & \textbf{0.0079}\\
+LPIPS$\downarrow$ & 0.0565 & 0.0570 & 0.0561 & 0.0563 & \textbf{0.0544} & 0.0551\\
+DISTS$\downarrow$ & 0.0821 & 0.0816 & 0.0817 & 0.0805 & 0.0819 & \textbf{0.0803}\\
+\bottomrule
+\end{tabular}}
+\end{table}

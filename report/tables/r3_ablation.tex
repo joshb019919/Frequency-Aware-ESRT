@@ -1,0 +1,18 @@
+\begin{table*}[t]\centering
+\caption{Ablation of the three components ($\times2$, 1000 epochs, seed 1; DWT = c3 skip+norm, FFT = $\lambda{=}1.5$). PSNR in dB (Y channel); $\Delta$ = Set5 PSNR change against the baseline; LPIPS on Set5 (lower is better). \textbf{Bold}: best, \underline{underlined}: second best. Set14 is omitted because two of these runs were tested on a different copy of Set14 (Table~\ref{tab:main}). The DWT + FFT combination appears twice: the first row is the uninterrupted 1000-epoch run (headline; Manga109 not tested) and the row marked $\dagger$ is the run interrupted at epoch 500 and resumed (500 + 500 epochs, optimiser state reset). ``\na'': not tested.}\label{tab:ablation}
+\begin{tabular}{ccc|rccccc}
+\toprule
+DWT & FFT loss & Window & Params & Set5 & $\Delta$ & BSDS300 & Manga109 & LPIPS\\
+\midrule
+ & & & 678K & 37.763 & -- & 32.078 & 37.292 & 0.0565\\
+\checkmark & & & 764K & 37.802 & $+0.039$ & 32.074 & 37.279 & 0.0570\\
+ & \checkmark & & 678K & 37.828 & $+0.065$ & 32.104 & \na & 0.0562\\
+ & & \checkmark & 695K & 37.809 & $+0.046$ & 32.096 & \na & \textbf{0.0547}\\
+\checkmark & \checkmark & & 764K & 37.836 & $+0.073$ & 32.091 & \na & 0.0567\\
+\checkmark & \checkmark & & 764K & \underline{37.840}$^\dagger$ & \underline{$+0.077$} & 32.099 & \textbf{37.352} & 0.0563\\
+\checkmark & & \checkmark & 781K & 37.787 & $+0.024$ & 32.093 & 37.171 & 0.0555\\
+ & \checkmark & \checkmark & 695K & \textbf{37.864} & $\mathbf{+0.101}$ & \textbf{32.126} & \underline{37.344} & \textbf{0.0547}\\
+\checkmark & \checkmark & \checkmark & 781K & 37.830 & $+0.067$ & \underline{32.111} & 37.263 & \underline{0.0551}\\
+\bottomrule
+\end{tabular}
+\end{table*}
