@@ -1,0 +1,13 @@
+\begin{table}[t]\centering\small
+\caption{$\times4$ results (Y channel, PSNR\,dB / SSIM) for low-pass ESRT + window attention + FFT 1.5 (seed 1, epoch 360 of a still-running 1000-epoch schedule) against bicubic and bilinear interpolation made from the same LR images. The published ESRT $\times4$ Set5 score (32.19 / 0.8947) uses a different recipe.}\label{tab:x4}
+\begin{tabular}{lccc}
+\toprule
+Set & Bilinear & Bicubic & Ours\\\midrule
+Set5 & 27.55 / 0.7884 & 28.42 / 0.8101 & \textbf{31.94 / 0.8901}\\
+Set14 & 25.22 / 0.6698 & 25.70 / 0.6902 & \textbf{27.36 / 0.7481}\\
+BSDS300 & 25.54 / 0.6460 & 25.96 / 0.6672 & \textbf{27.48 / 0.7316}\\
+Manga109 & 24.29 / 0.7653 & 24.99 / 0.7855 & \textbf{29.80 / 0.8931}\\\midrule
+\multicolumn{4}{l}{Ours, spectral/perceptual: Set5 psd\_hf 0.221, LPIPS 0.182, DISTS 0.156; Manga109 psd\_hf 0.351, LPIPS 0.123, DISTS 0.072}\\
+\bottomrule
+\end{tabular}
+\end{table}

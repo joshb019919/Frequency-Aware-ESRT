@@ -1,0 +1,1 @@
+{"scale":4,"config":"lowpass + window attention + FFT-L1 1.5","seed":1,"checkpoint_epoch":360,"note":"latest completed checkpoint of a still-running 1000-epoch run (--patch_size 192, batch 16, StepLR 0.5/200); tested with test.py --upscale_factor 4 --attn window --fast --bench_root /data/data"}
