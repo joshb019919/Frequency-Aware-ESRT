@@ -1,11 +1,11 @@
 """Print (and optionally save) the report table: mean PSNR/SSIM per config and test set.
 
-Reads final_results/<config>/test_x<scale>_summary.json (Set5) and the set14/, bsds300/ and manga109/
+Reads final_results/x2/<config>/test_x<scale>_summary.json (Set5) and the set14/, bsds300/ and manga109/
 subfolders (a set that was not tested shows '-'). Delta columns are
 PSNR differences against the lowpass baseline.
 
   python scripts/summarize_results.py                  # print a markdown table
-  python scripts/summarize_results.py --csv final_results/summary.csv
+  python scripts/summarize_results.py --csv final_results/x2/summary.csv
 """
 import argparse
 import csv
@@ -54,7 +54,7 @@ def order(cfg):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--root", default="final_results")
+    p.add_argument("--root", default="final_results/x2")
     p.add_argument("--scale", type=int, default=2)
     p.add_argument("--csv", default=None, help="also write the table to this CSV file")
     a = p.parse_args()

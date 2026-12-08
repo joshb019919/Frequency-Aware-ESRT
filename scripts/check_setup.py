@@ -1,7 +1,7 @@
 """Preflight for the experiments on a GPU server: run this before the scripts/run_*.sh scripts.
 
 Checks CUDA, the Python packages, the DIV2K training data, the benchmark sets (with the image counts
-the DWT results were produced with) and the lowpass baseline in final_results/. Prints one line per
+the DWT results were produced with) and the lowpass baseline in final_results/x2/. Prints one line per
 check and exits 1 if anything required is missing.
 
   python scripts/check_setup.py                       # data inside the repo (the default)
@@ -82,7 +82,7 @@ def main():
                 hint = " - scripts/manga109_official.json is not in the repo; copy it from the machine that made the DWT results"
             report(False, str(e) + hint)
 
-    ref = "final_results/lowpass"
+    ref = "final_results/x2/lowpass"
     need = ["epoch_1000.pth", "history.json", "test_x{}_summary.json".format(a.scale),
             "bsds300/test_x{}_summary.json".format(a.scale), "manga109/test_x{}_summary.json".format(a.scale)]
     missing = [f for f in need if not os.path.exists(os.path.join(ref, f))]

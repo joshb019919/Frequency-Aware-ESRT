@@ -1,0 +1,12 @@
+{
+  "scale": 4,
+  "config": "lowpass + window attention + FFT-L1 1.5",
+  "seed": 1,
+  "epochs": 1000,
+  "patch_size": 192,
+  "batch_size": 16,
+  "train_cmd": "train.py --scale 4 --patch_size 192 --batch_size 16 -nEpochs 1000 --seed 1 --attn window --freq_loss_lambda 1.5 --fast (epochs 1-400 part1/, 401-765 part2/, resumed from epoch_760.pth for 761-1000)",
+  "resume": "761-1000 via --pretrained epoch_760.pth --start-epoch 761; Adam state was not saved, so Adam restarted at epoch 761",
+  "test_cmd": "test.py --test_sets <set> --bench_root /data/data --upscale_factor 4 --attn window --fast",
+  "note": "history.json/curves cover epochs 761-1000 only; earlier parts are in part1/ and part2/. test_e600/ = same tests on epoch_600.pth. Supersedes lowpass_fl1.5_win_e360/."
+}

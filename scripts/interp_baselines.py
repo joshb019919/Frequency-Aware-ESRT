@@ -7,10 +7,10 @@ No GPU or training needed.
 Interpolation is PIL's (Keys cubic, a = -0.5, the kernel MATLAB's imresize uses), so bicubic on Set5 x2
 should land near the 33.66 dB reported in the SR literature (the proposal's sanity check).
 
-Results go to final_results/<method>/ in the same layout as the model runs, so
+Results go to final_results/x2/<method>/ in the same layout as the model runs, so
 scripts/summarize_results.py lists them next to lowpass/DWT/FFT:
-    final_results/bicubic/test_x2_summary.json        Set5
-    final_results/bicubic/<set>/test_x2_summary.json  set14, bsds300, manga109
+    final_results/x2/bicubic/test_x2_summary.json        Set5
+    final_results/x2/bicubic/<set>/test_x2_summary.json  set14, bsds300, manga109
 
   python scripts/interp_baselines.py                       # bilinear + bicubic, all four sets
   python scripts/interp_baselines.py --sets set5 --methods bicubic
@@ -77,7 +77,7 @@ def main():
     p.add_argument("--methods", default="bilinear,bicubic")
     p.add_argument("--scale", type=int, default=2)
     p.add_argument("--bench_root", default=".", help="benchmark root, relative to the repo root")
-    p.add_argument("--out_root", default="final_results")
+    p.add_argument("--out_root", default="final_results/x2")
     a = p.parse_args()
     os.chdir(ROOT)  # benchmark paths such as Test_Datasets/Set5 are relative to the repo
 

@@ -1,6 +1,6 @@
 # Report experiments on a GPU server: runbook
 
-One standalone script per experiment; its GPU, λ and configs are written at the top of the script. Each one trains its configs (1000 epochs), tests them on Set5 / Set14 / BSDS300 / Manga109, copies everything to `final_results/<config>/` (with a `run_info.json` saying how it was made) and prints the results table. Run them from the `Frequency-Aware-ESRT` folder, inside `tmux`. Current status: see the top of `README.md`.
+One standalone script per experiment; its GPU, λ and configs are written at the top of the script. Each one trains its configs (1000 epochs), tests them on Set5 / Set14 / BSDS300 / Manga109, copies everything to `final_results/x2/<config>/` (with a `run_info.json` saying how it was made) and prints the results table. Run them from the `Frequency-Aware-ESRT` folder, inside `tmux`. Current status: see the top of `README.md`.
 
 | Script | Experiment | Proposal | Configs | GPU |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ One standalone script per experiment; its GPU, λ and configs are written at the
 | `scripts/run_dwt_fft_window.sh` | DWT + FFT + window, λ = 0.1 | V4 | `dwt_cband_gr1_skipnorm_fl0.1_win` | 1 |
 
 - **λ = 0.1** is the best of the FFT sweep (the only λ level with lowpass on every set), so it is written into the later scripts.
-- **Safe to re-run:** configs already in `final_results/` are skipped, and a config whose `train.log` changed in the last 15 min is not started twice. A config cut off mid-training restarts from epoch 1.
+- **Safe to re-run:** configs already in `final_results/x2/` are skipped, and a config whose `train.log` changed in the last 15 min is not started twice. A config cut off mid-training restarts from epoch 1.
 - **Progress:** `tail -F experiment/run_<name>_gpu<N>/worker.log` (the script prints the exact path).
 - **~10.7 h per config** at ~38 s/epoch with both GPUs busy.
 
@@ -58,13 +58,13 @@ If the data already lives somewhere else, `ROOT=/path/div2k BENCH=/path scripts/
 ## Save and push the results
 
 ```bash
-.venv/bin/python scripts/summarize_results.py --csv final_results/summary.csv
-git add final_results
+.venv/bin/python scripts/summarize_results.py --csv final_results/x2/summary.csv
+git add final_results/x2
 git commit -m "Add baseline, Set14 and FFT-loss results"
 git push origin dev/fft
 ```
 
-Each `final_results/<config>/` folder then holds:
+Each `final_results/x2/<config>/` folder then holds:
 - `epoch_1000.pth`
 - `curves.png` and `freq_curves.png`
 - `history.json`, `train.log` and `test.log`
@@ -75,7 +75,7 @@ In each test folder:
 - `test_x2_freq.png` and `test_x2_freq.csv`, the frequency metrics
 - `test_x2_summary.json`, the per-image PSNR/SSIM
 
-`final_results/bilinear/` and `bicubic/` hold the summary JSONs. `final_results/summary.csv` is the report table.
+`final_results/x2/bilinear/` and `bicubic/` hold the summary JSONs. `final_results/x2/summary.csv` is the report table.
 
 `experiment/`, `results/`, `downloads/` and the dataset folders' contents are git-ignored, so intermediate checkpoints, SR images and datasets stay on the server.
 

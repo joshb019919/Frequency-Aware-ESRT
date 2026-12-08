@@ -4,7 +4,7 @@ Used to check that a new machine's benchmark data reproduce the committed result
 checkpoint, then compare. Prints the largest per-image PSNR difference; exit code 0 if every image is
 within --tol dB (and the image counts match), 1 otherwise.
 
-  python scripts/compare_summaries.py final_results/lowpass/bsds300/test_x2_summary.json new/test_x2_summary.json
+  python scripts/compare_summaries.py final_results/x2/lowpass/bsds300/test_x2_summary.json new/test_x2_summary.json
 """
 import argparse
 import json

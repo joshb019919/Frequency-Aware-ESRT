@@ -161,7 +161,7 @@ def test_defaults_unchanged_tags_and_kwargs():
 @pytest.mark.parametrize("cfg,flags", [("lowpass", {}),
                                        ("dwt_c3_gr1_skipnorm", dict(freq="dwt", dwt_conv="3", dwt_skip=True, ll_norm=True))])
 def test_committed_checkpoints_still_load_exactly(cfg, flags):
-    path = os.path.join(ROOT, "final_results", cfg, "epoch_1000.pth")
+    path = os.path.join(ROOT, "final_results", "x2", cfg, "epoch_1000.pth")
     if not os.path.exists(path):
         pytest.skip("no committed checkpoint")
     sd = torch.load(path, map_location="cpu")

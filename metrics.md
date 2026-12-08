@@ -2,7 +2,7 @@
 
 Every metric the project reports, what it measures, how it is computed here, and which way is better.
 The code is in `utils.py` (PSNR, SSIM) and `metrics_freq.py` (everything else). Metric names below match the
-columns of `final_results/metrics_set5_all_runs.csv`.
+columns of `final_results/x2/metrics_set5_all_runs.csv`.
 
 ## Conventions
 
@@ -10,7 +10,7 @@ columns of `final_results/metrics_set5_all_runs.csv`.
   channel of the YCbCr conversion, quantised to 8 bits (0-255). This is the usual SR benchmark protocol.
 - **Border shave.** A border of `scale` pixels is cropped from both images before scoring.
 - **Perceptual metrics** (LPIPS, DISTS) use the RGB image instead.
-- **Means.** Each test set reports the mean over its images. `final_results/` tables use Set5.
+- **Means.** Each test set reports the mean over its images. `final_results/x2/` tables use Set5.
 - **SR vs HR.** `sr` is the network output, `hr` the ground-truth high-resolution image.
 - **Direction.** Arrows mark which direction is better: ↑ higher, ↓ lower, → closer to a target value.
 

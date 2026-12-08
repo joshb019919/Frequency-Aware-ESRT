@@ -4,7 +4,7 @@ Super-Resolution
 
 ## Frequency-Aware ESRT: experiment status (CSC725)
 
-×2, 1000 epochs each. How to run: `FFT_EXPERIMENTS.md`. Results: `final_results/<config>/`, table: `python scripts/summarize_results.py`.
+×2, 1000 epochs each. How to run: `FFT_EXPERIMENTS.md`. Results: `final_results/x2/<config>/` (x2) and `final_results/x4/<run>/` (x4), table: `python scripts/summarize_results.py`.
 
 | Experiment | Config(s) | Script | GPU | Status |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Super-Resolution
 | V1 FFT loss, λ sweep | `lowpass_fl0.01`, `lowpass_fl0.05`, `lowpass_fl0.1` | `scripts/run_fft.sh` | 0, 1 | ✅ done, best λ = 0.1 |
 | Window attention | `lowpass_win` | `scripts/run_window.sh` | 0 | ✅ done |
 | DWT + window | `dwt_cband_gr1_skipnorm_win` | `scripts/run_dwt_window.sh` | 1 | ✅ done |
-| V3 DWT + FFT | `dwt_*_fl0.1` (3 variants) | `scripts/run_dwt_fft.sh` | 0 | ⏳ c1, c3 done; cband not in `final_results/` yet |
+| V3 DWT + FFT | `dwt_*_fl0.1` (3 variants) | `scripts/run_dwt_fft.sh` | 0 | ⏳ c1, c3 done; cband not in `final_results/x2/` yet |
 | FFT + window | `lowpass_fl0.1_win` | `scripts/run_fft_window.sh` | 1 | ✅ done |
 | V4 DWT + FFT + window | `dwt_cband_gr1_skipnorm_fl0.1_win` | `scripts/run_dwt_fft_window.sh` | 1 | ✅ done |
 

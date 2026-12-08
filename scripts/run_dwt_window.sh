@@ -2,7 +2,7 @@
 # DWT + window attention: dwt_cband_gr1_skipnorm with spatial window attention, on GPU 1.
 #   scripts/run_dwt_window.sh
 # Trains each config (1000 epochs), tests it on Set5/Set14/BSDS300/Manga109 and copies the result to
-# final_results/<config>/. Configs already in final_results/ are skipped, so re-running resumes.
+# final_results/x2/<config>/. Configs already in final_results/x2/ are skipped, so re-running resumes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,12 +22,12 @@ LOG=experiment/$RUN/worker.log
 mkdir -p "experiment/$RUN"
 # The lowpass baseline, copied in (never retrained) so the training plots show it as a reference.
 if [ ! -f "experiment/$RUN/exp_lowpass/epoch_1000.pth" ]; then
-  mkdir -p "experiment/$RUN/exp_lowpass"; cp -R final_results/lowpass/. "experiment/$RUN/exp_lowpass/"
+  mkdir -p "experiment/$RUN/exp_lowpass"; cp -R final_results/x2/lowpass/. "experiment/$RUN/exp_lowpass/"
 fi
 
 for cfg in $CONFIGS; do
   exp=experiment/$RUN/exp_$cfg
-  out=final_results/$cfg
+  out=final_results/x2/$cfg
   if [ -f "$out/epoch_1000.pth" ]; then echo "[$cfg] already done: $out"; continue; fi
   if [ -n "$(find "$exp/train.log" -mmin -15 2>/dev/null)" ]; then
     echo "[$cfg] is training right now in $exp, not started twice"; continue
@@ -51,11 +51,11 @@ for cfg in $CONFIGS; do
     mkdir -p "$exp/$set"
     CUDA_VISIBLE_DEVICES=$GPU $PY test.py --test_sets $set --bench_root . --checkpoint "$exp/epoch_1000.pth" \
       --upscale_factor 2 $(flags "$cfg") --output_folder "results/$RUN/exp_$cfg/$set" \
-      --plot_path "$exp/$set/test_x2.png" --ref_test_dir "final_results/lowpass/$set" $MODE \
+      --plot_path "$exp/$set/test_x2.png" --ref_test_dir "final_results/x2/lowpass/$set" $MODE \
       2>&1 | tee "$exp/$set/test.log" | grep "^Mean PSNR" | sed "s/^/[$cfg] $set /" || true
   done
 
-  # 3. copy to final_results/<config>/ for the report, with run_info.json saying how it was made
+  # 3. copy to final_results/x2/<config>/ for the report, with run_info.json saying how it was made
   mkdir -p "$out"
   for f in epoch_1000.pth curves.png freq_curves.png history.json train.log test.log \
            test_x2.png test_x2_freq.png test_x2_freq.csv test_x2_summary.json; do

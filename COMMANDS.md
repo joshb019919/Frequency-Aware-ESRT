@@ -146,7 +146,7 @@ python experiments.py --root /data/data/div2k --epochs 1000 --run_id run_2026112
 
 `--freq_loss_lambda L` (train.py) adds `L * FFT-L1` to the L1 loss; `--attn window` (train/test) swaps in spatial window attention. `experiments.py --freq_lambdas 0.1,0.5,1` adds a `<config>_fl<L>` copy of every config, and `--window` adds a `<config>_win` copy.
 
-The 200-epoch sweeps (folders `final_results/*_e200`) were run with `experiments.py` directly, one run folder per GPU. They were first run with `scripts/run_fft_experiments.sh` / `run_window_experiments.sh`, which no longer exist: the 1000-epoch runs use `scripts/run_fft.sh`, `run_window.sh`, `run_dwt_fft.sh`, `run_dwt_window.sh`, `run_fft_window.sh`, `run_dwt_fft_window.sh` and `run_baselines.sh` (see `FFT_EXPERIMENTS.md`). The `_e200` suffix keeps these 200-epoch results apart from the 1000-epoch folders of the same config name.
+The 200-epoch sweeps (folders `final_results/x2/*_e200`) were run with `experiments.py` directly, one run folder per GPU. They were first run with `scripts/run_fft_experiments.sh` / `run_window_experiments.sh`, which no longer exist: the 1000-epoch runs use `scripts/run_fft.sh`, `run_window.sh`, `run_dwt_fft.sh`, `run_dwt_window.sh`, `run_fft_window.sh`, `run_dwt_fft_window.sh` and `run_baselines.sh` (see `FFT_EXPERIMENTS.md`). The `_e200` suffix keeps these 200-epoch results apart from the 1000-epoch folders of the same config name.
 
 ```bash
 # FFT-loss sweep on lowpass: 200 epochs, GPU 0, lambdas 0.1, 0.5, 1 (LR step 50; run folder experiment/run_fft_e200_gpu0)
@@ -169,7 +169,7 @@ for s in bsds300 manga109; do
 done
 ```
 
-Note: old `experiment/run_*_gpu0/exp_lowpass` folders may hold a copy of the 1000-epoch `final_results/lowpass/` test results (the former `seed_reference` step). With `EPOCHS=200` those test folders are stale; re-test the 200-epoch lowpass as above before comparing on BSDS300/Manga109.
+Note: old `experiment/run_*_gpu0/exp_lowpass` folders may hold a copy of the 1000-epoch `final_results/x2/lowpass/` test results (the former `seed_reference` step). With `EPOCHS=200` those test folders are stale; re-test the 200-epoch lowpass as above before comparing on BSDS300/Manga109.
 
 ## main.py
 
@@ -217,10 +217,10 @@ Expected layout: `<root>/DF2K_decoded/DIV2K_train_HR/` and `DIV2K_train_LR_bicub
 
 ## Packaging results for upload
 
-`final_results/<config>/` holds `epoch_1000.pth`, `curves.png`, `freq_curves.png`, `history.json`, `train.log`, the Set5 test files, and `bsds300/` and `manga109/` subfolders with their own plots, CSV, summary JSON and `test.log`. Intermediate checkpoints live in `experiments/<run>/exp_<name>/chkpts/` and are not uploaded.
+`final_results/x2/<config>/` holds `epoch_1000.pth`, `curves.png`, `freq_curves.png`, `history.json`, `train.log`, the Set5 test files, and `bsds300/` and `manga109/` subfolders with their own plots, CSV, summary JSON and `test.log`. Intermediate checkpoints live in `experiments/<run>/exp_<name>/chkpts/` and are not uploaded.
 
 ## Notes
 
-- Everything under `experiments/` is git-ignored (`.gitignore` line `experiments/`), including `chkpts/`. `final_results/` is not.
+- Everything under `experiments/` is git-ignored (`.gitignore` line `experiments/`), including `chkpts/`. `final_results/x2/` is not.
 - The code writes to `experiment/` (singular) by default; pass `--save_dir` or rename the folder to match the layout above.
 - `--fast` and bf16 AMP cost about 0.02-0.1 dB versus fp32 on the lowpass model; test with `--no-fast` for reported numbers.

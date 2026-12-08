@@ -1,7 +1,7 @@
 """Per-run and running-average metrics for the multi-seed runs.
 
 Scans <run_dir>/exp_<config>_s<seed>/ (finished runs only: test_x2_summary.json present), adds the seed-1 runs
-already in final_results/, and writes
+already in final_results/x2/, and writes
   <run_dir>/seed_metrics.csv   config,seed,set,metric,value        (one row per run/set/metric)
   <run_dir>/seed_summary.csv   config,set,metric,n,mean,std,seeds  (running average over the seeds finished so far)
 and prints a PSNR/SSIM digest. Usage: python scripts/seed_summary.py [run_dir]
@@ -10,11 +10,11 @@ import csv, glob, json, os, re, statistics as st, sys
 
 RUN = sys.argv[1] if len(sys.argv) > 1 else "experiment/run_seeds_e1000_gpu0"
 SETS = ("set5", "set14", "bsds300", "manga109")
-SEED1 = {"lowpass": "final_results/lowpass",
-         "c3_win": "final_results/dwt_c3_gr1_skipnorm_win_e1000",
-         "cband_win": "final_results/dwt_cband_gr1_skipnorm_win_e1000",
-         "c3_win_fft1.5": "final_results/dwt_c3_gr1_skipnorm_fl1.5_win_e1000",
-         "cband_win_fft1.5": "final_results/dwt_cband_gr1_skipnorm_fl1.5_win_e1000"}
+SEED1 = {"lowpass": "final_results/x2/lowpass",
+         "c3_win": "final_results/x2/dwt_c3_gr1_skipnorm_win_e1000",
+         "cband_win": "final_results/x2/dwt_cband_gr1_skipnorm_win_e1000",
+         "c3_win_fft1.5": "final_results/x2/dwt_c3_gr1_skipnorm_fl1.5_win_e1000",
+         "cband_win_fft1.5": "final_results/x2/dwt_cband_gr1_skipnorm_fl1.5_win_e1000"}
 
 
 def run_metrics(d):

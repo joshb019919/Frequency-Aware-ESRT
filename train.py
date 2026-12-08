@@ -12,7 +12,7 @@ checkpoint every 10 epochs to experiment/checkpoint_ESRT_x<scale>/.
 
 Usually launched through main.py:  python main.py --train --hf_repo USER/DIV2K
 """
-import argparse, os
+import argparse, os, re
 import torch
 import torch.nn as nn
 import torch.optim as optim
@@ -43,6 +43,12 @@ parser.add_argument("--gamma", type=int, default=0.5, help="learning rate decay 
 parser.add_argument("--cuda", action="store_true", default=True, help="use cuda")
 parser.add_argument("--resume", default="", type=str, help="path to checkpoint")
 parser.add_argument("--start-epoch", default=1, type=int, help="manual epoch number")
+parser.add_argument("--resume_opt", default="", type=str,
+                    help="optimizer-state file (epoch_N.opt.pth, written next to epoch_N.pth) to restore Adam's moment "
+                         "estimates when continuing from epoch_N.pth with --pretrained and --start-epoch N+1")
+parser.add_argument("--resume_auto", action="store_true",
+                    help="continue from the newest epoch_N.pth in --save_dir: sets --pretrained, --start-epoch N+1 and, "
+                         "when epoch_N.opt.pth exists, --resume_opt (a fresh run if the folder has no checkpoint)")
 parser.add_argument("--threads", type=int, default=8, help="number of threads for data loading")
 parser.add_argument("--root", type=str, default="/data0/luzs/dataset/", help='dataset directory')
 parser.add_argument("--n_train", type=int, default=800, help="number of training set")
@@ -260,14 +266,44 @@ def valid(scale, model, loaders, args, device, epochs_trained=0, freq_eval=None,
     return results
 
 
-def save_checkpoint(epoch, model, args):
-    """Save the model weights to experiment/checkpoint_ESRT_x<scale>/epoch_<epoch>.pth."""
+def optimizer_state_path(checkpoint_path):
+    """epoch_N.pth -> epoch_N.opt.pth (the optimizer sidecar; the weights file keeps its plain state_dict format)."""
+    root, ext = os.path.splitext(checkpoint_path)
+    return root + ".opt" + ext
+
+
+def find_latest_checkpoint(folder):
+    """(epoch, path) of the highest-numbered epoch_<N>.pth in `folder`, or None. Sidecar .opt.pth files are ignored."""
+    best = None
+    if os.path.isdir(folder):
+        for name in os.listdir(folder):
+            m = re.fullmatch(r"epoch_(\d+)\.pth", name)
+            if m and (best is None or int(m.group(1)) > best[0]):
+                best = (int(m.group(1)), os.path.join(folder, name))
+    return best
+
+
+def load_optimizer_state(optimizer, path, device="cpu"):
+    """Restore Adam's state from an epoch_N.opt.pth file; returns the epoch N it was saved at."""
+    state = torch.load(path, map_location=device)
+    optimizer.load_state_dict(state["optimizer"])
+    return state.get("epoch")
+
+
+def save_checkpoint(epoch, model, args, optimizer=None):
+    """Save the model weights to <save_dir>/epoch_<epoch>.pth (plain state_dict, as test.py expects).
+
+    With `optimizer`, also save epoch_<epoch>.opt.pth ({"epoch", "optimizer": state_dict}) so a later
+    run can continue with Adam's moment estimates (--resume_opt / --resume_auto).
+    """
     model_folder = (args.save_dir or default_save_dir(args)).rstrip("/") + "/"
     model_out_path = model_folder + "epoch_{}.pth".format(epoch)
     if not os.path.exists(model_folder):
         os.makedirs(model_folder)
     torch.save(model.state_dict(), model_out_path)
     print("===> Checkpoint saved to {}".format(model_out_path))
+    if optimizer is not None:
+        torch.save({"epoch": epoch, "optimizer": optimizer.state_dict()}, optimizer_state_path(model_out_path))
 
 def print_network(net):
     """Print the total number of parameters in `net`."""
@@ -280,6 +316,16 @@ def print_network(net):
 
 def main():
     args = parser.parse_args()
+    if args.resume_auto:
+        latest = find_latest_checkpoint(args.save_dir or default_save_dir(args))
+        if latest is None:
+            print("===> --resume_auto: no epoch_N.pth in the save folder, starting from scratch")
+        else:
+            args.pretrained, args.start_epoch = latest[1], latest[0] + 1
+            sidecar = optimizer_state_path(latest[1])
+            args.resume_opt = args.resume_opt or (sidecar if os.path.isfile(sidecar) else "")
+            print("===> --resume_auto: continuing from {} (epoch {}){}".format(
+                latest[1], latest[0], "" if args.resume_opt else ", no optimizer state found (Adam restarts)"))
     print(args)
     args.use_amp = bool(args.cuda and torch.cuda.is_available() and not args.no_amp)
     if args.val_every < 1:
@@ -384,6 +430,14 @@ def main():
     print("===> Setting Optimizer")
 
     optimizer = optim.Adam(model.parameters(), lr=args.lr, fused=bool(cuda and torch.cuda.is_available()))
+    if args.resume_opt:
+        if not os.path.isfile(args.resume_opt):
+            parser.error("--resume_opt file not found: {}".format(args.resume_opt))
+        saved_at = load_optimizer_state(optimizer, args.resume_opt, device)
+        print("===> Restored Adam state from '{}' (saved after epoch {})".format(args.resume_opt, saved_at))
+        if saved_at is not None and saved_at != args.start_epoch - 1:
+            print("WARNING: optimizer state is from epoch {} but training resumes at epoch {}".format(
+                saved_at, args.start_epoch))
 
     # --fast: compile for training (checkpoints/validation keep using the plain `model`).
     train_model = model
@@ -429,7 +483,7 @@ def main():
         if plotter:
             plotter.add_loss(epoch, loss)
         if epoch%10==0 or epoch == args.nEpochs:  # always keep the final epoch
-            save_checkpoint(epoch, model, args)
+            save_checkpoint(epoch, model, args, optimizer)
         epoch_end = datetime.datetime.now()
         print('Epoch cost times: %s' % str(epoch_end-epoch_start))
         t = timer.t()

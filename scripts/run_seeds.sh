@@ -16,10 +16,10 @@
 # Optional overrides:  GPU=1 scripts/run_seeds.sh    SEEDS="3 4" ...    CONFIGS="lowpass_win lowpass_fl1.5" ...
 #
 # Each config is trained for 1000 epochs in experiment/run_seeds_s<seed>/exp_<config>/, tested on
-# Set5/Set14/BSDS300/Manga109 and copied to final_results/seeds/s<seed>/<config>/.
+# Set5/Set14/BSDS300/Manga109 and copied to final_results/x2/seeds/s<seed>/<config>/.
 # Configs already there are skipped, so re-running resumes; a config whose train.py is still running
 # is left alone, so copies of this script on different GPUs never train the same one.
-# Tables: python scripts/summarize_results.py --root final_results/seeds/s<seed>
+# Tables: python scripts/summarize_results.py --root final_results/x2/seeds/s<seed>
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -83,13 +83,13 @@ for seed in $SEEDS; do
   if [ $want_lowpass = 1 ]; then
     if [ -f "$ref/REFERENCE_COPY" ]; then rm -rf "$ref"; fi
   elif [ ! -f "$ref/epoch_$EPOCHS.pth" ]; then
-    mkdir -p "$ref"; cp -R final_results/lowpass/. "$ref/"; echo "copy of final_results/lowpass (seed 1)" > "$ref/REFERENCE_COPY"
+    mkdir -p "$ref"; cp -R final_results/x2/lowpass/. "$ref/"; echo "copy of final_results/x2/lowpass (seed 1)" > "$ref/REFERENCE_COPY"
   fi
 
   for cfg in $CONFIGS; do
     tag="s$seed $cfg"
     exp=experiment/$RUN/exp_$cfg
-    out=final_results/seeds/s$seed/$cfg
+    out=final_results/x2/seeds/s$seed/$cfg
     if [ -f "$out/epoch_$EPOCHS.pth" ]; then echo "[$tag] already done: $out"; continue; fi
     if pgrep -f -- "--save_dir $exp " > /dev/null; then   # a train.py of this config is alive (another copy of this script)
       echo "[$tag] is training right now in $exp, not started twice"; continue
@@ -128,7 +128,7 @@ for seed in $SEEDS; do
         2>&1 | tee "$exp/$set/test.log" | grep "^Mean PSNR" | sed "s/^/[$tag] $set /" || true
     done
 
-    # 3. copy to final_results/seeds/s<seed>/<config>/, with run_info.json saying how it was made
+    # 3. copy to final_results/x2/seeds/s<seed>/<config>/, with run_info.json saying how it was made
     mkdir -p "$out"
     for f in epoch_$EPOCHS.pth curves.png freq_curves.png history.json train.log test.log \
              test_x2.png test_x2_freq.png test_x2_freq.csv test_x2_summary.json; do
@@ -156,5 +156,5 @@ EOF
     echo "[$tag] saved to $out"
   done
 
-  if [ -d "final_results/seeds/s$seed" ]; then $PY scripts/summarize_results.py --root "final_results/seeds/s$seed" || true; fi
+  if [ -d "final_results/x2/seeds/s$seed" ]; then $PY scripts/summarize_results.py --root "final_results/x2/seeds/s$seed" || true; fi
 done

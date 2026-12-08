@@ -1,0 +1,11 @@
+{
+  "scale": 4,
+  "config": "lowpass (plain L1, split attention)",
+  "seed": 1,
+  "epochs": 1000,
+  "patch_size": 192,
+  "batch_size": 16,
+  "train_cmd": "train.py --scale 4 --patch_size 192 --batch_size 16 -nEpochs 1000 --seed 1 --threads 2 --big_val_sets bsds300,manga109 --big_val_every 200 --fast",
+  "test_cmd": "test.py --test_sets <set> --bench_root /data/data --upscale_factor 4 --fast",
+  "note": "train.log stopped updating after epoch 200 (log redirect quirk); history.json covers epochs 1-1000. test_e600/ = same tests on epoch_600.pth."
+}
