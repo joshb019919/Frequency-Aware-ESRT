@@ -1,13 +1,13 @@
-\begin{table}[t]\centering\small
-\caption{$\times4$ results (Y channel, PSNR\,dB / SSIM) for low-pass ESRT + window attention + FFT 1.5 (seed 1, epoch 360 of a still-running 1000-epoch schedule) against bicubic and bilinear interpolation made from the same LR images. The published ESRT $\times4$ Set5 score (32.19 / 0.8947) uses a different recipe.}\label{tab:x4}
-\begin{tabular}{lccc}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\caption{$\times4$ results (Y channel, PSNR\,dB / SSIM) after the full 1000-epoch schedule, mean over runs: the original low-pass ESRT (seeds 1 and 2) and low-pass ESRT + window attention + FFT 1.5 (ours; the seed-1 run, its seed-1 rerun, and seed 2), against bilinear and bicubic interpolation made from the same LR images. The published ESRT $\times4$ Set5 score (32.19 / 0.8947) uses a different recipe.}\label{tab:x4}
+\begin{tabular}{lcccc}
 \toprule
-Set & Bilinear & Bicubic & Ours\\\midrule
-Set5 & 27.55 / 0.7884 & 28.42 / 0.8101 & \textbf{31.94 / 0.8901}\\
-Set14 & 25.22 / 0.6698 & 25.70 / 0.6902 & \textbf{27.36 / 0.7481}\\
-BSDS300 & 25.54 / 0.6460 & 25.96 / 0.6672 & \textbf{27.48 / 0.7316}\\
-Manga109 & 24.29 / 0.7653 & 24.99 / 0.7855 & \textbf{29.80 / 0.8931}\\\midrule
-\multicolumn{4}{l}{Ours, spectral/perceptual: Set5 psd\_hf 0.221, LPIPS 0.182, DISTS 0.156; Manga109 psd\_hf 0.351, LPIPS 0.123, DISTS 0.072}\\
+Set & Bilinear & Bicubic & Low-pass & Ours\\\midrule
+Set5 & 27.55 / 0.7884 & 28.42 / 0.8101 & 32.00 / 0.8912 & \textbf{32.07 / 0.8919}\\
+Set14 & 25.22 / 0.6698 & 25.70 / 0.6902 & 27.37 / 0.7486 & \textbf{27.41 / 0.7496}\\
+BSDS300 & 25.54 / 0.6460 & 25.96 / 0.6672 & 27.50 / 0.7327 & \textbf{27.54 / 0.7340}\\
+Manga109 & 24.29 / 0.7653 & 24.99 / 0.7855 & 29.95 / 0.8956 & \textbf{30.00 / 0.8961}\\\midrule
+\multicolumn{5}{p{0.97\columnwidth}}{Spectral/perceptual (seed-1 runs), low-pass $\to$ ours: Set5 psd\_hf 0.251 $\to$ 0.267, LPIPS 0.178 $\to$ 0.176, DISTS 0.153 $\to$ 0.155; Manga109 psd\_hf 0.372 $\to$ 0.416, LPIPS 0.120 $\to$ 0.118, DISTS 0.077 $\to$ 0.073}\\
 \bottomrule
 \end{tabular}
 \end{table}
